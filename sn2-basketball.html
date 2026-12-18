@@ -70,6 +70,7 @@
   .card{fill:#fff;stroke:var(--teal);stroke-width:2.5}
   .pop{font-size:26px;font-weight:800;fill:var(--bad);stroke:#fff;stroke-width:5px;paint-order:stroke}
   .pop.good{fill:var(--ok)}
+  .dlt{font-size:15px;font-weight:800}
   .cap{font-size:15px;font-weight:700;fill:var(--teal-d)}
   .zoomMol{display:none}
   main{max-width:1420px}
@@ -267,7 +268,7 @@
           <path d="M594 285 q46 12 92 0 M598 305 q42 10 84 0 M603 326 q37 8 74 0"/>
         </g>
       </g>
-      <text id="tsCap" class="cap" stroke="#fff" stroke-width="5" paint-order="stroke" x="640" y="80" text-anchor="middle" opacity="0">‡ transition state: Nu---C---LG</text>
+      <text id="tsCap" class="cap" stroke="#fff" stroke-width="5" paint-order="stroke" x="640" y="80" text-anchor="middle" opacity="0">‡ Transition state: δ− on Nu and on LG</text>
       <!-- flying ball -->
       <g id="ball" opacity="0">
         <circle r="19" fill="url(#ballGrad)" stroke="#7a3d05" stroke-width="2"/>
@@ -542,6 +543,9 @@ function drawMol(g,st){
     labelAt(gg,1,0,d,st.lg+(st.lgIon?'⁻':''),'lgT');
   }
   if(st.nu){ bond(g,-1,0,st.nuD||L,st.nuDash?'d':'p','nu'); labelAt(g,-1,0,st.nuD||L,st.nu,'nuT'); }
+  if(st.ts>0){ const tg=el('g',{opacity:st.ts},g);
+    if(st.nu){ const s=REV[st.nu]||st.nu; addLabel(tg,-((st.nuD||L)+8+estW(s)/2),-22,'δ−','nuT dlt'); }
+    if(st.lg&&st.lgOp>0){ const d=st.lgD||L; addLabel(tg,d+8+estW(st.lg)/2,-22,'δ−','lgT dlt'); } }
 }
 
 /* ---------- animation ---------- */
@@ -672,7 +676,9 @@ async function scoreAnim(s,r){
   drawMol(molG,st);
   const cap=$('tsCap');
   const frame=t=>{st.t=t; st.nuD=L*(1.7-.7*t); st.lgD=L*(1+.7*t);
-    st.nuDash=t<.62; st.lgDash=t>.38; cap.setAttribute('opacity',(t>.3&&t<.7)?1:0); drawMol(molG,st);};
+    st.nuDash=t<.62; st.lgDash=t>.38; const inTS=(t>.3&&t<.7); cap.setAttribute('opacity',inTS?1:0); st.ts=inTS?1:0;
+    if(inTS) $('courtDesc').textContent='Transition state: the nucleophile and the leaving group are both partly bonded to the carbon (dashed bonds). The negative charge is shared, so each carries a partial negative charge, delta minus.';
+    drawMol(molG,st);};
   await tween(650,t=>frame(t*.5),ease);
   await Promise.all([reduce?null:new Promise(q=>setTimeout(q,900)), !window.__tsSaid ? (window.__tsSaid=true, say(19)) : null]);
   await tween(650,t=>frame(.5+t*.5),ease);

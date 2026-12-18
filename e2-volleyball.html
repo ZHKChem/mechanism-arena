@@ -70,6 +70,7 @@
   .card{fill:#fff;stroke:var(--teal);stroke-width:2.5}
   .pop{font-size:26px;font-weight:800;fill:var(--bad);stroke:#fff;stroke-width:5px;paint-order:stroke}
   .pop.good{fill:var(--ok)}
+  .dlt{font-size:15px;font-weight:800}
   .orb span.xlong{font-size:.62rem;padding:1px 2px}
   .hT{font-size:17px;fill:#1b1b1b;font-weight:800}
   .cap{font-size:15px;font-weight:700;fill:var(--teal-d)}
@@ -512,7 +513,7 @@ function bondAt(g,c,ang,len,kind,cls,op){
   if(kind==='w'){ const nx=-uy*4,ny=ux*4; el('polygon',{points:`${x0},${y0} ${x1+nx},${y1+ny} ${x1-nx},${y1-ny}`,fill:'#1b1b1b'},gg); }
   else if(kind==='h'){ for(let i=1;i<=6;i++){const t=i/6,px=x0+(x1-x0)*t,py=y0+(y1-y0)*t,h=.6+3.6*t;
       el('line',{x1:px-uy*h,y1:py+ux*h,x2:px+uy*h,y2:py-ux*h,class:'bnd'+(cls?' '+cls:''),'stroke-width':1.8},gg);} }
-  else el('line',{x1:x0,y1:y0,x2:x1,y2:y1,class:'bnd'+(cls?' '+cls:'')},gg);
+  else { const ln=el('line',{x1:x0,y1:y0,x2:x1,y2:y1,class:'bnd'+(cls?' '+cls:'')},gg); if(kind==='d') ln.setAttribute('stroke-dasharray','5 4'); }
   return gg;
 }
 function labelAtC(g,c,ang,len,t,cls){
@@ -534,17 +535,24 @@ function drawE2(g,st){
   const t=st.t||0, v=st.v;
   /* C–C bond (+ the second line of the C=C) */
   el('line',{x1:CA[0]+11,y1:0,x2:CB[0]-11,y2:0,class:'bnd'},g);
-  if(t>0) el('line',{x1:CA[0]+14,y1:7,x2:CB[0]-14,y2:7,class:'bnd',opacity:Math.min(1,t*1.4)},g);
+  if(t>0){ const pi=el('line',{x1:CA[0]+14,y1:7,x2:CB[0]-14,y2:7,class:'bnd',opacity:st.ts?1:Math.min(1,t*1.4)},g); if(st.ts) pi.setAttribute('stroke-dasharray','5 4'); }
   addLabel(g,CA[0],CA[1],'C','atom'); addLabel(g,CB[0],CB[1],'C','atom');
   const a1=ANG.a1[0]+(ANG.a1[1]-ANG.a1[0])*t, b1=ANG.b1[0]+(ANG.b1[1]-ANG.b1[0])*t;
   bondAt(g,CA,ANG.a0,LB,'p'); labelAtC(g,CA,ANG.a0,LB,v.a[0],'atom');
   bondAt(g,CB,ANG.b0,LB,'p'); labelAtC(g,CB,ANG.b0,LB,v.b[0],'atom');
   bondAt(g,CB,b1,LB,t<.5?'h':'p'); labelAtC(g,CB,b1,LB,v.b[1],'atom');
-  if((st.antiOp??1)>0){ const gg=el('g',{opacity:st.antiOp??1},g); bondAt(gg,CB,ANG.anti,LB,'w'); labelAtC(gg,CB,ANG.anti,LB,v.anti||'H',(v.anti||'H')==='H'?'hT':'atom'); }
+  if((st.antiOp??1)>0){ const gg=el('g',{opacity:st.antiOp??1},g); bondAt(gg,CB,ANG.anti,LB,st.ts?'d':'w'); labelAtC(gg,CB,ANG.anti,LB,v.anti||'H',(v.anti||'H')==='H'?'hT':'atom'); }
+  if(st.base){ const ar=ANG.anti*Math.PI/180, ux=Math.cos(ar), uy=-Math.sin(ar);
+    const p=d=>[CB[0]+ux*d, CB[1]+uy*d];
+    const h=p(LB+8+Math.abs(ux)*5.5+Math.abs(uy)*9), o=[h[0]+8,h[1]+32], w=estW(st.base);
+    el('line',{x1:h[0]+2,y1:h[1]+9,x2:o[0]-1,y2:o[1]-10,class:'bnd nu','stroke-dasharray':'4 3'},g);
+    addLabel(g,o[0]-5.5+w/2,o[1],st.base,'nuT');
+    if(st.ts) addLabel(g,o[0]+13,o[1]-18,'δ−','nuT dlt'); }
   if(st.lg&&(st.lgOp??1)>0){
     const gg=el('g',{opacity:st.lgOp??1},g), d=st.lgD||LB;
-    if(st.lgBond!==false) bondAt(gg,CA,ANG.lg,LB,'h','lg');
-    labelAtC(gg,CA,ANG.lg,d,st.lg+(st.lgIon?'⁻':''),'lgT');
+    if(st.lgBond!==false) bondAt(gg,CA,ANG.lg,st.ts?d:LB,st.ts?'d':'h','lg');
+    const lgL=labelAtC(gg,CA,ANG.lg,d,st.lg+(st.lgIon?'⁻':''),'lgT');
+    if(st.ts) addLabel(gg,+lgL.getAttribute('x'),+lgL.getAttribute('y')-20,'δ−','lgT dlt');
   }
   bondAt(g,CA,a1,LB,t<.5?'w':'p'); labelAtC(g,CA,a1,LB,v.a[1],'atom');
 }
@@ -563,6 +571,7 @@ function drawArrows(g){
   arrow(g, lgMid[0]+2,lgMid[1]+2, lgMid[0]-26,lgMid[1]+8, lgLab[0]-4,lgLab[1]+12);   /* C–LG bond -> LG */
 }
 
+const BASE_AT={'HO⁻':'OH','EtO⁻':'OEt','MeO⁻':'OMe','tBuO⁻':'OtBu'};
 /* ---------- animation ---------- */
 let reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
@@ -709,13 +718,17 @@ async function scoreAnim(s,r,path){
   drawArrows(arrG);
   const vo = points<=2 ? say(19) : null;
   await Promise.all([wait(1500),vo]);
+  arrG.textContent=''; ballG.setAttribute('opacity',0);
+  drawE2(molG,{v,lg:s.lg,t:.45,ts:1,lgD:LB*1.25,lgOp:1,base:BASE_AT[r.bt]||'O'});
+  caption(`‡ Transition state: δ− on the base and on ${s.lg}`);
+  $('courtDesc').textContent=`Transition state: the base is partly bonded to the anti H, the C–H bond and the C–${s.lg} bond are partly broken, and the C=C is partly formed (all dashed). The negative charge is shared, so the base O and the ${s.lg} each carry a partial negative charge, delta minus.`;
+  await wait(1800);
   caption('One step: all the bonds change at once');
-  await wait(700);
-  arrG.textContent='';
+  await wait(500);
   setBallLab(r.acid);
-  const st={v,lg:s.lg,t:0,lgD:LB,lgOp:1,lgBond:false,lgIon:true,antiOp:0};
+  const st={v,lg:s.lg,t:.45,lgD:LB*1.25,lgOp:1,lgBond:false,lgIon:true,antiOp:0};
   await Promise.all([
-    tween(900,t=>{st.t=t; st.lgD=LB*(1+1.6*t); st.lgOp=1-t*.9; drawE2(molG,st);},ease),
+    tween(900,t=>{st.t=.45+.55*t; st.lgD=LB*(1.25+1.35*t); st.lgOp=1-t*.9; drawE2(molG,st);},ease),
     fly(hit,{x:hit.x+60,y:hit.y-60},{x:770,y:388},900)
   ]);
   st.lgOp=0; drawE2(molG,st); caption('');

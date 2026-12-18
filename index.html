@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechanism Arena: SN2, SN1, E2 and E1 as sports</title>
+<style>
+  :root{--teal:#0f6e6e;--teal-d:#0a4f4f;--teal-l:#e3f1f1;--ink:#1b1b1b;--muted:#4a4a4a;--ok:#1d6b2c}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);background:#f4f7f8;font-size:17px;line-height:1.5}
+  main{max-width:900px;margin:0 auto;padding:16px}
+  h1{color:var(--teal-d);font-size:1.8rem;margin:.2em 0}
+  h2{color:var(--teal-d);font-size:1.25rem;margin:1em 0 .4em}
+  .levels{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  .lv{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--teal);border-radius:14px;padding:12px 16px}
+  .lv .ic{font-size:2.2rem;line-height:1;flex:0 0 auto}
+  .lv a{font-size:1.15rem;font-weight:700;color:var(--teal-d)}
+  .lv p{margin:.15em 0}
+  .st{font-weight:600}
+  .st.ok{color:var(--ok)}
+  .st.lock{color:var(--muted)}
+  .lv.final{border-width:3px;background:#fffaf0}
+  a:focus-visible{outline:3px solid #ffb300;outline-offset:3px}
+  .note{background:var(--teal-l);border-radius:10px;padding:10px 14px}
+  @media (max-width:420px){ main{padding:10px} h1{font-size:1.45rem} .lv{padding:10px} .lv .ic{font-size:1.7rem} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mechanism Arena</h1>
+  <p>Organic chemistry reaction mechanisms, played as sports. On each court you pick a substrate and a reagent that really
+    react by that court's mechanism, then watch the curved arrows and the product.</p>
+  <h2>The five levels</h2>
+  <ul class="levels">
+    <li class="lv"><span class="ic" aria-hidden="true">🏀</span><div><a href="sn2-basketball.html">Level 1: S<sub>N</sub>2 Court (basketball)</a>
+      <p>One step: a strong nucleophile hits the back of the carbon as the leaving group leaves.</p><p class="st" id="st-SN2"></p></div></li>
+    <li class="lv"><span class="ic" aria-hidden="true">⚽</span><div><a href="sn1-soccer.html">Level 2: S<sub>N</sub>1 Field (soccer)</a>
+      <p>The leaving group leaves first, a carbocation forms, then a weak nucleophile adds.</p><p class="st" id="st-SN1"></p></div></li>
+    <li class="lv"><span class="ic" aria-hidden="true">🏐</span><div><a href="e2-volleyball.html">Level 3: E2 Court (volleyball)</a>
+      <p>One step: a strong base takes a β-H as the C=C forms and the leaving group leaves.</p><p class="st" id="st-E2"></p></div></li>
+    <li class="lv"><span class="ic" aria-hidden="true">⚾</span><div><a href="e1-baseball.html">Level 4: E1 Field (baseball)</a>
+      <p>A carbocation forms first, then a β-H leaves and the C=C forms.</p><p class="st" id="st-E1"></p></div></li>
+    <li class="lv final"><span class="ic" aria-hidden="true">🏅</span><div><a href="olympiad.html">Level 5: The Mechanism Olympiad</a>
+      <p>All four mechanisms in one stadium. You are the referee: call the winning mechanism, the minor path, and the twists. Win a medal.</p>
+      <p class="st" id="st-Olympiad"></p></div></li>
+  </ul>
+  <h2>Good to know</h2>
+  <ul>
+    <li>Pass a court with 6 clean hits out of 8. The Olympiad opens after you pass all four courts.</li>
+    <li>Your progress is saved in this browser on this device. A different browser or device starts fresh.</li>
+    <li>Every page has an announcer's voice with captions on screen. You can turn sound off and turn on Reduce motion at the top of each page.</li>
+    <li>Everything works with a keyboard (Tab, Enter, Space) and with a screen reader.</li>
+  </ul>
+</main>
+<script>
+(function(){
+  const get=k=>{ try{ return localStorage.getItem('mechArena.pass.'+k)==='1'; }catch(e){ return false; } };
+  const courts=['SN2','SN1','E2','E1'];
+  for(const k of courts){ const p=document.getElementById('st-'+k); const ok=get(k);
+    p.className='st'+(ok?' ok':''); p.textContent=ok?'✓ Passed':'Not passed yet'; }
+  const o=document.getElementById('st-Olympiad'), open=courts.every(get), won=get('Olympiad');
+  o.className='st'+(won?' ok':open?'':' lock');
+  o.textContent=won?'✓ Medal won':open?'Open: you passed all four courts':'Locked until you pass all four courts ('+courts.filter(get).length+' of 4 passed)';
+})();
+</script>
+</body>
+</html>

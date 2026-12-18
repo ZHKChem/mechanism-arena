@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechanism Arena: SN1 Field (Soccer)</title>
+<style>
+  :root{
+    --teal:#0f6e6e; --teal-d:#0a4f4f; --teal-l:#e3f1f1; --ink:#1b1b1b; --muted:#4a4a4a;
+    --ok:#1d6b2c; --bad:#a3231b; --amber:#fff1cc; --nu:#1849a9; --lg:#a3231b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);background:#f4f7f8;font-size:17px;line-height:1.45}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  h1{font-size:1.6rem;margin:.2em 0 .1em;color:var(--teal-d)}
+  h2{font-size:1.25rem;margin:.3em 0;color:var(--teal-d)}
+  h3{font-size:1.08rem;margin:.2em 0 .4em;color:var(--teal-d)}
+  .sub{margin:0 0 .6em;color:var(--muted)}
+  .panel{background:#fff;border:2px solid var(--teal);border-radius:14px;padding:14px 16px;margin:12px 0}
+  .hidden{display:none !important}
+  button{font:inherit;cursor:pointer}
+  .btn{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:.6em 1.3em;font-weight:600;min-height:44px}
+  .btn:hover{background:var(--teal-d)}
+  :focus-visible{outline:3px solid #ffb300;outline-offset:3px}
+  .scorebar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;font-weight:600}
+  .dots{display:flex;gap:6px}
+  .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--teal);display:grid;place-items:center;font-size:13px;color:#fff;background:#fff}
+  .dot.clean{background:var(--ok);border-color:var(--ok)}
+  .dot.miss{background:#fff;border-color:var(--bad);color:var(--bad)}
+  .dot.now{box-shadow:0 0 0 3px #ffb300}
+  .field{max-width:820px;margin:0 auto;width:100%;height:auto;display:block;border-radius:12px}
+  .target{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 2px}
+  .target b{color:var(--teal-d)}
+  .balls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0 4px}
+  .ball{background:none;border:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:96px;border-radius:12px}
+  .orb{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.0rem;color:#111;
+       background:#fff;border:2px solid #222;position:relative;overflow:hidden}
+  .orb::before{content:"";position:absolute;width:30px;height:30px;background:#222;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%);left:28px;top:-12px}
+  .orb::after{content:"";position:absolute;width:30px;height:30px;background:#222;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%);left:28px;bottom:-14px;transform:rotate(180deg)}
+  .orb span{position:relative;z-index:1;background:rgba(255,255,255,.92);padding:1px 6px;border-radius:6px;border:1px solid #bbb;max-width:80px;line-height:1.15;text-align:center}
+  .orb span.long{font-size:.74rem;padding:1px 3px}
+  .ball .lab{font-size:.85rem;color:var(--muted);max-width:120px;text-align:center}
+  .ball:hover .orb{transform:translateY(-3px)}
+  .ball[disabled]{cursor:not-allowed}
+  .ball[disabled] .orb{opacity:.45}
+  .ball.wrong .lab::before{content:"✗ ";color:var(--bad);font-weight:700}
+  .noshot{align-self:center;background:#fff;border:2px dashed var(--teal);color:var(--teal-d);border-radius:12px;padding:.6em 1em;font-weight:700;min-height:44px;max-width:170px}
+  .noshot[disabled]{opacity:.5;cursor:not-allowed}
+  .qbox{border:2px solid #b8860b;background:#fffaf0;border-radius:12px;padding:10px 14px;margin-top:10px}
+  .qopts{display:flex;flex-direction:column;gap:8px}
+  .qopt{text-align:left;background:#fff;border:2px solid var(--teal);border-radius:10px;padding:.55em .9em;min-height:44px;color:var(--ink)}
+  .qopt:hover{background:var(--teal-l)}
+  .qopt[disabled]{opacity:.55;cursor:not-allowed}
+  .qopt.wrong::before{content:"✗ ";color:var(--bad);font-weight:700}
+  .feedback{min-height:3.2em;border-radius:10px;padding:10px 14px;margin-top:8px;background:var(--teal-l)}
+  .feedback.ok{background:#e4f3e6;border-left:6px solid var(--ok)}
+  .feedback.bad{background:#fbe9e7;border-left:6px solid var(--bad)}
+  .feedback .tag{font-weight:700}
+  .feedback.ok .tag{color:var(--ok)} .feedback.bad .tag{color:var(--bad)}
+  .hint{background:var(--amber);border-radius:8px;padding:6px 10px;margin-top:6px}
+  .steps{margin:.3em 0 .2em 1.2em;padding:0}
+  .product{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+  .pcard{display:flex;flex-direction:column;gap:4px;max-width:270px}
+  .pcard svg{width:260px;max-width:100%;height:auto;background:#fff;border:2px solid var(--teal);border-radius:12px}
+  details{margin-top:10px}
+  summary{font-weight:700;color:var(--teal-d);cursor:pointer;min-height:32px}
+  .rules li{margin:.15em 0}
+  .opts{display:flex;gap:18px;flex-wrap:wrap;font-size:.95rem;margin-top:6px}
+  .opts label{display:flex;gap:6px;align-items:center;min-height:32px}
+  .opts input{width:22px;height:22px}
+  svg text{font-family:"Segoe UI",Calibri,Arial,sans-serif}
+  .atom{font-size:17px;fill:#1b1b1b;font-weight:600}
+  .nuT{font-size:17px;fill:var(--nu);font-weight:700}
+  .lgT{font-size:17px;fill:var(--lg);font-weight:700}
+  .plus{font-size:20px;fill:var(--bad);font-weight:800}
+  .bnd{stroke:#1b1b1b;stroke-width:2.4;stroke-linecap:round}
+  .bnd.nu{stroke:var(--nu)} .bnd.lg{stroke:var(--lg)}
+  .card{fill:#fff;stroke:var(--teal);stroke-width:2.5}
+  .lobe{fill:#d6e4ff;stroke:var(--nu);stroke-width:1.5}
+  .pop{font-size:26px;font-weight:800;fill:var(--bad);stroke:#fff;stroke-width:5px;paint-order:stroke}
+  .pop.good{fill:var(--ok)}
+  .cap{font-size:17px;font-weight:700;fill:#fff}
+  .zoomMol{display:none}
+  main{max-width:1420px}
+  .stage{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 18px;align-items:start}
+  .stageL{min-width:0}
+  .stage svg.court,.stage svg.field{display:block;margin:0 auto;height:auto;width:min(100%, calc((100vh - 190px) * 1.818));min-width:min(100%,300px)}
+  @media (min-width:1100px){
+    .stage{grid-template-columns:minmax(0,1fr) 486px}
+    .pick h3{margin-top:2px}
+    .subs{gap:6px}
+    .stage .subs{flex-wrap:nowrap}
+    .stage .subcard{width:154px;min-width:0;padding:4px 2px 6px;flex:0 0 154px}
+    .stage .subcard svg{width:146px;height:auto}
+    .subname{font-size:.78rem;line-height:1.2}
+    .balls{gap:6px}
+    .ball{min-width:84px}
+    .orb{width:74px;height:74px;font-size:.92rem}
+    .pick .feedback{font-size:.95rem}
+  }
+  .topopts{margin:0 0 8px}
+  .voicecap{min-height:1.6em;margin:6px 0 0;padding:6px 12px;border-radius:10px;background:#fff8e1;border:1px solid #e0c36a;font-size:.98rem}
+  .capd{font-size:17px;font-weight:700;fill:#0a4f4f}
+  .pick h3{font-size:1.05rem;margin:12px 0 4px;color:var(--teal-d)}
+  .subs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .subcard{background:#fff;border:2px solid #9aa;border-radius:12px;padding:6px 6px 8px;width:210px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}
+  .subcard svg{width:190px;height:auto}
+  .subcard:hover{border-color:var(--teal)}
+  .subcard[aria-pressed="true"]{border:3px solid var(--teal);background:var(--teal-l);box-shadow:0 0 0 3px #ffb300}
+  .subcard[disabled]{cursor:not-allowed;opacity:.6}
+  .subname{font-size:.9rem;font-weight:600}
+  .selmark{display:none;color:var(--ok)}
+  .subcard[aria-pressed="true"] .selmark{display:inline}
+  @media (max-width:560px){ .subs{gap:8px} .subcard{width:calc(50% - 4px);padding:4px 2px 6px} .subcard svg{width:100%;height:auto} }
+  @media (max-width:560px){ .zoomMol{display:block;width:260px;margin:8px auto 0} .orb{width:76px;height:76px;font-size:.9rem} .ball{min-width:82px} body{font-size:16px} }
+  .backnav{margin:0 0 6px;font-size:.95rem} .backnav a{color:var(--teal-d);font-weight:600}
+  html.replay .backnav{display:none}
+</style>
+</head>
+<body>
+<main>
+  <nav class="backnav" aria-label="Mechanism Arena levels"><a href="index.html"><span aria-hidden="true">← </span>All Mechanism Arena levels</a></nav>
+  <h1>Mechanism Arena: S<sub>N</sub>1 Field</h1>
+  <p class="sub">Soccer for S<sub>N</sub>1 reactions. Level 2 of 5.</p>
+  <div class="opts topopts">
+    <label><input type="checkbox" id="optSound" checked> Sound (announcer’s voice)</label>
+    <label><input type="checkbox" id="optMotion"> Reduce motion (skip the animations)</label>
+  </div>
+
+  <!-- INTRO -->
+  <section id="intro" class="panel" aria-labelledby="introH">
+    <h2 id="introH">How to play</h2>
+    <p>Each shot gives you three <b>substrates</b> and several soccer balls (<b>reagents</b>, with the solvent). First choose a
+      substrate: it goes into the goal. Then choose a ball. Find a pair that gives an S<sub>N</sub>1 reaction. Some shots have more than one pair that works.</p>
+    <p>If your pair is right, watch the order: first the <b>leaving group leaves on its own</b> (slow step) and the carbon
+      becomes a flat <b>carbocation</b>. Then you kick, the nucleophile scores, and the <b>product</b> drops into the net.
+      If the pair is wrong, the ball misses and you learn why.</p>
+    <p>There are 8 shots. A <b>clean goal</b> means a working pair on the first try. Make at least <b>6 clean goals</b> to pass the field.</p>
+    <details open>
+      <summary>The S<sub>N</sub>1 checklist</summary>
+      <ul class="rules">
+        <li><b>Stable carbocation:</b> tertiary (3°) is best. A carbon next to a benzene ring (benzylic) also works. Primary (1°) never.</li>
+        <li><b>Weak nucleophile</b>, often the solvent itself: H<sub>2</sub>O, CH<sub>3</sub>OH, CH<sub>3</sub>CH<sub>2</sub>OH.</li>
+        <li><b>Polar protic solvent</b> (water, alcohols) helps the leaving group leave.</li>
+        <li><b>Good leaving group.</b> OH must first pick up H<sup>+</sup> from an acid and leave as H<sub>2</sub>O.</li>
+        <li><b>Watch out:</b> a strong base gives elimination (E2), and a strong nucleophile in DMSO belongs on the S<sub>N</sub>2 court.</li>
+        <li>The flat carbocation can be attacked from <b>both sides</b>, so a stereocenter gives <b>both enantiomers</b> (a racemic mixture).</li>
+        <li>A carbocation can <b>shift</b> an H or CH<sub>3</sub> from the next carbon if that makes it more stable (2° → 3°).</li>
+      </ul>
+    </details>
+    <p><button class="btn" id="startBtn">Start the game</button></p>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="panel hidden" aria-labelledby="shotH">
+    <div class="scorebar">
+      <h2 id="shotH" tabindex="-1">Shot 1 of 8</h2>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <span id="scoreTxt">Clean goals: 0</span>
+    </div>
+    <div class="stage">
+    <div class="stageL">
+    <div class="target">
+      <span>Substrate: <b id="subName"></b></span>
+    </div>
+    <svg id="field" class="field" viewBox="0 0 800 440" role="img" aria-labelledby="fieldTitle fieldDesc">
+      <title id="fieldTitle">Soccer field with the substrate in the goal</title>
+      <desc id="fieldDesc"></desc>
+      <!-- sky, stands, grass -->
+      <rect x="0" y="0" width="800" height="440" fill="#d8ebf5"/>
+      <rect x="0" y="0" width="800" height="48" fill="#0f6e6e"/>
+      <rect x="0" y="190" width="800" height="110" fill="#8aa3b0"/>
+      <g fill="#6f8a98">
+        <rect x="0" y="210" width="800" height="6"/><rect x="0" y="240" width="800" height="6"/><rect x="0" y="270" width="800" height="6"/>
+      </g>
+      <g id="crowd" aria-hidden="true" opacity=".9"></g>
+      <rect x="0" y="300" width="800" height="140" fill="#3f8f3f"/>
+      <g fill="#4a9e4a"><rect x="0" y="300" width="100" height="140"/><rect x="200" y="300" width="100" height="140"/><rect x="400" y="300" width="100" height="140"/><rect x="600" y="300" width="100" height="140"/></g>
+      <line x1="0" y1="404" x2="800" y2="404" stroke="#fff" stroke-width="3" opacity=".8"/>
+      <!-- goal frame + net (right side) -->
+      <g id="goal">
+        <rect x="470" y="80" width="320" height="320" fill="#ffffff" opacity=".3"/>
+        <g stroke="#ffffff" stroke-width="1.2" opacity=".85">
+          <path d="M490 80 V400 M510 80 V400 M530 80 V400 M550 80 V400 M570 80 V400 M590 80 V400 M610 80 V400 M630 80 V400 M650 80 V400 M670 80 V400 M690 80 V400 M710 80 V400 M730 80 V400 M750 80 V400 M770 80 V400"/>
+          <path d="M470 100 H790 M470 120 H790 M470 140 H790 M470 160 H790 M470 180 H790 M470 200 H790 M470 220 H790 M470 240 H790 M470 260 H790 M470 280 H790 M470 300 H790 M470 320 H790 M470 340 H790 M470 360 H790 M470 380 H790"/>
+        </g>
+        <rect x="462" y="72" width="336" height="10" fill="#fff" stroke="#9aa" stroke-width="1"/>
+        <rect x="462" y="72" width="10" height="334" fill="#fff" stroke="#9aa" stroke-width="1"/>
+        <rect x="788" y="72" width="10" height="334" fill="#fff" stroke="#9aa" stroke-width="1"/>
+      </g>
+      <!-- molecule cards (B is the second product in racemic shots) -->
+      <g id="wrapB" transform="translate(630,175)" opacity="0"><g id="molB"></g></g>
+      <g id="wrapA" transform="translate(630,175)"><g id="molA"></g></g>
+      <!-- kicker -->
+      <g id="kickL" aria-hidden="true">
+        <ellipse cx="100" cy="406" rx="46" ry="6" fill="#000" opacity=".18"/>
+        <!-- back arm -->
+        <path d="M80 252 Q60 268 56 292" stroke="#a66f42" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <circle cx="56" cy="295" r="5.5" fill="#a66f42"/>
+        <!-- standing leg -->
+        <path d="M90 344 L88 366" stroke="#a66f42" stroke-width="12" stroke-linecap="round"/>
+        <rect x="81" y="362" width="15" height="32" rx="4" fill="#1849a9"/><rect x="81" y="366" width="15" height="4" fill="#fff"/>
+        <path d="M76 405 v-8 q0 -5 6 -5 h12 q8 0 13 6 q3 3 3 7z" fill="#111"/>
+        <path d="M80 406 v3 M88 406 v3 M96 406 v3 M104 406 v3" stroke="#111" stroke-width="2"/>
+        <!-- shorts -->
+        <path d="M76 318 h48 l5 32 q-13 5 -24 0 l-5 -18 l-5 18 q-12 5 -24 0z" fill="#fff" stroke="#9aa" stroke-width="1.5"/>
+        <path d="M78 322 l-3 26 M122 322 l4 26" stroke="#1849a9" stroke-width="3"/>
+        <!-- jersey -->
+        <path d="M78 244 q10 -8 22 -8 q12 0 22 8 l10 14 l-9 7 l-3 -4 l1 61 h-42 l1 -61 l-3 4 l-9 -7z" fill="#1849a9" stroke="#123a7a" stroke-width="2"/>
+        <path d="M92 237 l8 9 l8 -9" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+        <text x="100" y="290" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">SN1</text>
+        <!-- neck + head -->
+        <rect x="94" y="222" width="12" height="15" rx="4" fill="#c68b59"/>
+        <circle cx="100" cy="208" r="20" fill="#c68b59"/>
+        <ellipse cx="91" cy="211" rx="4" ry="6" fill="#a66f42"/>
+        <path d="M80 206 q0 -26 22 -26 q18 0 20 18 q-6 -6 -14 -6 q-4 6 -12 6 q-8 0 -16 8z" fill="#5a3a1a"/>
+        <circle cx="111" cy="209" r="2.4" fill="#1b1b1b"/>
+        <path d="M107 203 l8 -1" stroke="#5a3a1a" stroke-width="2" stroke-linecap="round"/>
+        <path d="M118 210 q4 4 0 7" stroke="#a66f42" stroke-width="2" fill="none"/>
+        <path d="M107 219 q5 4 10 0" stroke="#5a2a12" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- front arm (balance) -->
+        <path d="M120 252 Q138 262 146 280" stroke="#c68b59" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <circle cx="147" cy="283" r="5.5" fill="#c68b59"/>
+        <!-- kicking leg: swings around the hip -->
+        <g id="kickLeg" transform="rotate(25 108 334)">
+          <path d="M108 340 L108 366" stroke="#c68b59" stroke-width="12" stroke-linecap="round"/>
+          <rect x="101" y="362" width="15" height="32" rx="4" fill="#1849a9"/><rect x="101" y="366" width="15" height="4" fill="#fff"/>
+          <path d="M98 405 v-8 q0 -5 6 -5 h12 q8 0 13 6 q3 3 3 7z" fill="#111"/>
+          <path d="M100 330 h16 l2 16 h-20z" fill="#fff"/>
+        </g>
+      </g>
+      <text id="cap" class="cap" x="400" y="31" text-anchor="middle"></text>
+      <!-- balls -->
+      <g id="ballL" opacity="0"><circle r="15" fill="#fff" stroke="#222" stroke-width="2"/><path d="M0 -7 l7 5 -3 8 h-8 l-3 -8z" fill="#222"/><g class="blab"></g></g>
+            <text id="pop" class="pop" x="400" y="66" text-anchor="middle" opacity="0"></text>
+    </svg>
+
+    <p id="voiceCap" class="voicecap" aria-hidden="true"></p>
+    </div>
+    <div class="pick">
+      <h3 id="subsH">1. Choose a substrate (the target)</h3>
+      <div class="subs" id="subs" role="group" aria-labelledby="subsH"></div>
+      <h3 id="ballsH">2. Choose a ball (the reagent) and kick</h3>
+      <div class="balls" id="balls" role="group" aria-labelledby="ballsH"></div>
+  <div id="fb" class="feedback" role="status" aria-live="polite"></div>
+    </div>
+    </div>
+    <div id="prodBox" class="panel hidden" aria-labelledby="prodH">
+      <h2 id="prodH">Product</h2>
+      <div class="product" id="prodCards"></div>
+      <p id="prodNote"></p>
+      <p><button class="btn" id="nextBtn">Next shot</button></p>
+    </div>
+    <details>
+      <summary>Show the S<sub>N</sub>1 checklist</summary>
+      <ul class="rules">
+        <li><b>3° or benzylic</b> carbon (stable carbocation), never 1°.</li>
+        <li><b>Weak nucleophile</b> (H<sub>2</sub>O, alcohols), usually the solvent.</li>
+        <li><b>Polar protic solvent</b> helps the leaving group leave.</li>
+        <li><b>Leaving group leaves first</b>; OH needs acid first.</li>
+        <li><b>Flat carbocation:</b> attack from both sides, so a stereocenter gives a racemic mixture.</li>
+        <li><b>Carbocations can shift</b> (H or CH<sub>3</sub>) to become more stable.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- END -->
+  <section id="end" class="panel hidden" aria-labelledby="endH">
+    <h2 id="endH" tabindex="-1">Final score</h2>
+    <p id="endTxt"></p>
+    <p><button class="btn" id="againBtn">Play again</button></p>
+  </section>
+</main>
+
+<script>
+'use strict';
+const SVGNS='http://www.w3.org/2000/svg';
+const L=46, MX=630, MY=175, FOOT_L={x:150,y:390};
+const PASS=6;
+
+/* ---------- AUDIENCE: fans in the stands + a crowd cheer (made in the browser, no sound file) ---------- */
+function buildCrowd(rows){
+  const g=$('crowd'); let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const SHIRT=['#0f6e6e','#ffb300','#c0392b','#1849a9','#7b3fa0','#2e7d32','#e67e22','#455a64','#ad1457'];
+  const SKIN=['#f1c27d','#c68b59','#8d5a3b','#e0ac69','#6e4329','#ffdbac'];
+  const HAIR=['#1f140d','#5a3a1a','#a0522d','#2b2b2b','#d4a017'];
+  for(const [y,x0,x1,step] of rows){
+    for(let x=x0;x<=x1;x+=step){
+      const f=el('g',{class:'fan',transform:`translate(${x+(rnd()-.5)*6},${y})`},g);
+      f.dataset.x=f.getAttribute('transform'); f.dataset.ph=rnd();
+      el('path',{class:'arms',d:'M-7 -13 L-12 -3 M7 -13 L12 -3',stroke:SKIN[Math.floor(rnd()*SKIN.length)],'stroke-width':4,'stroke-linecap':'round',fill:'none'},f);
+      el('path',{d:'M-9 0 v-12 q0 -5 5 -5 h8 q5 0 5 5 v12z',fill:SHIRT[Math.floor(rnd()*SHIRT.length)]},f);
+      const sk=SKIN[Math.floor(rnd()*SKIN.length)];
+      el('circle',{cx:0,cy:-23,r:7,fill:sk},f);
+      el('path',{d:'M-7 -24 q0 -8 7 -8 q7 0 7 8 q-3 -4 -7 -4 q-4 0 -7 4z',fill:HAIR[Math.floor(rnd()*HAIR.length)]},f);
+    }
+  }
+}
+let actx=null;
+function cheerSound(){
+  if(!$('optSound').checked) return;
+  try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){ return; }
+  const c=actx, now=c.currentTime+.02, dur=2.6, out=c.createGain(); out.gain.value=.8; out.connect(c.destination);
+  /* the roar: filtered noise that swells and fades */
+  const buf=c.createBuffer(1,Math.floor(c.sampleRate*dur),c.sampleRate), d=buf.getChannelData(0); let last=0;
+  for(let i=0;i<d.length;i++){ const w=Math.random()*2-1; last=(last+.02*w)/1.02; d[i]=last*3.5+w*.15; }
+  const src=c.createBufferSource(); src.buffer=buf;
+  const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=900; bp.Q.value=.6;
+  const g=c.createGain(); g.gain.setValueAtTime(.0001,now); g.gain.exponentialRampToValueAtTime(.35,now+.35); g.gain.setValueAtTime(.35,now+1); g.gain.exponentialRampToValueAtTime(.0001,now+dur);
+  src.connect(bp); bp.connect(g); g.connect(out); src.start(now); src.stop(now+dur);
+  /* a few "whoo!" voices */
+  for(let k=0;k<6;k++){
+    const o=c.createOscillator(), og=c.createGain(), lp=c.createBiquadFilter(), t0=now+.1+Math.random()*.8, f=300+Math.random()*400;
+    o.type='sawtooth'; o.frequency.setValueAtTime(f,t0); o.frequency.exponentialRampToValueAtTime(f*1.6,t0+.35); o.frequency.exponentialRampToValueAtTime(f*1.2,t0+.9);
+    lp.type='lowpass'; lp.frequency.value=1400;
+    og.gain.setValueAtTime(.0001,t0); og.gain.exponentialRampToValueAtTime(.022,t0+.08); og.gain.exponentialRampToValueAtTime(.0001,t0+.9);
+    o.connect(lp); lp.connect(og); og.connect(out); o.start(t0); o.stop(t0+1);
+  }
+  /* clapping */
+  for(let k=0;k<28;k++){
+    const t0=now+.3+Math.random()*2, b=c.createBuffer(1,Math.floor(c.sampleRate*.03),c.sampleRate), dd=b.getChannelData(0);
+    for(let i=0;i<dd.length;i++) dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,3);
+    const s=c.createBufferSource(), hp=c.createBiquadFilter(), cg=c.createGain(); s.buffer=b; hp.type='highpass'; hp.frequency.value=1200; cg.gain.value=.12;
+    s.connect(hp); hp.connect(cg); cg.connect(out); s.start(t0);
+  }
+}
+function cheer(){
+  cheerSound();
+  const fans=[...document.querySelectorAll('#crowd .fan')];
+  const arms=(up)=>fans.forEach(f=>f.querySelector('.arms').setAttribute('d', up?'M-7 -13 L-12 -33 M7 -13 L12 -33':'M-7 -13 L-12 -3 M7 -13 L12 -3'));
+  arms(true);
+  if(reduce){ setTimeout(()=>arms(false),1500); return; }
+  tween(1800,t=>{
+    for(const f of fans){ const h=Math.abs(Math.sin((t*6+ +f.dataset.ph)*Math.PI))*8*(1-t*.4);
+      f.setAttribute('transform', f.dataset.x+` translate(0,${-h})`); }
+    if(t>=1){ arms(false); fans.forEach(f=>f.setAttribute('transform',f.dataset.x)); }
+  });
+}
+
+/* ---------- VOICE: her recorded lines (audio/PRE_NN.mp3) + on-screen captions ---------- */
+const LINES={"1": "Welcome to the S N one field! Kick off!", "2": "Game time! Pick a target, pick a ball, and kick.", "3": "Welcome back to the field! The goal is waiting.", "4": "Next shot! Look at the three substrates first.", "5": "New shot. Which one can make a stable carbocation?", "6": "Pick your target, then pick your ball.", "7": "Check the carbon, the leaving group, and the solvent.", "8": "First, pick a target. Choose a substrate.", "9": "Step one. The leaving group leaves on its own. This is the slow step.", "10": "A flat carbocation! The goal is wide open.", "11": "Now kick!", "12": "Step three. A solvent molecule takes the H plus.", "13": "First, H plus joins the O H. Now it can leave as water.", "14": "A hydride shift! The plus charge moves to a tertiary carbon.", "15": "Both sides are open! Two products. A racemic mixture.", "16": "Goal!", "17": "Goooal! What a kick!", "18": "Into the net!", "19": "Clean goal! Great choice!", "20": "First try! You read that substrate perfectly.", "21": "Clean goal! That is how S N one works.", "22": "Goal! Every miss teaches you something.", "23": "You got it! Next time, go for a clean goal.", "24": "Three clean goals in a row! What a player!", "25": "Five in a row! The crowd goes wild!", "26": "Oh! Missed.", "27": "Not this time. Let's see why.", "28": "Close! Check your pair again.", "29": "It won't leave! A primary carbocation is too unstable.", "30": "It won't leave! O H is a poor leaving group. It needs an acid first.", "31": "It won't leave! A nonpolar solvent cannot hold the ions.", "32": "That ball is a strong base. It grabbed a beta hydrogen. That is elimination.", "33": "Over the bar! A strong nucleophile in D M S O. That is the S N two court.", "34": "Here is a hint. Find the carbon that makes a stable carbocation: tertiary, or next to a benzene ring.", "35": "Here is a hint. Pick a weak nucleophile, like water or an alcohol.", "36": "Field passed! You are ready for the next court.", "37": "Eight clean goals! A perfect game!", "38": "Good practice! Play again, and go for six clean goals.", "39": "So close! Try again. Read the substrates first."};
+const voice={q:[], cur:null, busy:false};
+function voiceOn(){ return $('optSound').checked; }
+function pick(x){ return Array.isArray(x)? x[Math.floor(Math.random()*x.length)] : x; }
+/* say(a, b, ...) queues lines; each item is a line number or an array to pick one from. Returns a promise for the end. */
+function say(...items){
+  const ps=items.map(it=>new Promise(res=>voice.q.push({n:pick(it),res})));
+  if(!voice.busy) playNext();
+  return Promise.all(ps);
+}
+function playNext(){
+  const it=voice.q.shift();
+  if(!it){ voice.busy=false; return; }
+  voice.busy=true;
+  $('voiceCap').innerHTML=`<span aria-hidden="true">&#128266;</span> <b>Announcer:</b> “${LINES[it.n]}”`;
+  if(!voiceOn()){ it.res(); playNext(); return; }
+  const a=new Audio(`audio/sn1_${String(it.n).padStart(2,'0')}.mp3`);
+  voice.cur=a;
+  const done=()=>{ if(voice.cur!==a) return; voice.cur=null; it.res(); playNext(); };
+  a.onended=done; a.onerror=done;
+  a.play().catch(done);
+}
+function hush(){
+  if(voice.cur){ const a=voice.cur; voice.cur=null; a.pause(); }
+  const q=voice.q; voice.q=[]; voice.busy=false; q.forEach(it=>it.res());
+}
+let streak=0, goals=0;
+
+/* ---------- SUBSTRATES ---------- */
+/* deg: methyl, 1, 2, 3, benzylic. poor = OH leaving group (needs acid). pre/out = protonated LG and what leaves. */
+const SUBS={
+ tBuCl:{name:'2-chloro-2-methylpropane', deg:'3', lg:'Cl', ligs:[['CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ tBuI:{name:'2-iodo-2-methylpropane', deg:'3', lg:'I', ligs:[['CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ tamCl:{name:'2-chloro-2-methylbutane', deg:'3', lg:'Cl', ligs:[['CH2CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ phCl:{name:'(<i>S</i>)-1-chloro-1-phenylpropane', plain:'(S)-1-chloro-1-phenylpropane', deg:'benzylic', lg:'Cl', chiral:true, ligs:[['C6H5',110,'p'],['CH2CH3',200,'w'],['H',250,'h']]},
+ MeI:{name:'iodomethane', deg:'methyl', lg:'I', ligs:[['H',110,'p'],['H',200,'w'],['H',250,'h']]},
+ EtI:{name:'iodoethane', deg:'1', lg:'I', ligs:[['CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ PrCl:{name:'1-chloropropane', deg:'1', lg:'Cl', ligs:[['CH2CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ PrI:{name:'1-iodopropane', deg:'1', lg:'I', ligs:[['CH2CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ BuI:{name:'1-iodobutane', deg:'1', lg:'I', ligs:[['CH2CH2CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ tBuBr:{name:'2-bromo-2-methylpropane', deg:'3', lg:'Br', ligs:[['CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ tamBr:{name:'2-bromo-2-methylbutane', deg:'3', lg:'Br', ligs:[['CH2CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ hexBr:{name:'(<i>R</i>)-3-bromo-3-methylhexane', plain:'(R)-3-bromo-3-methylhexane', deg:'3', lg:'Br', chiral:true, ligs:[['CH2CH3',110,'p'],['CH2CH2CH3',200,'w'],['CH3',250,'h']]},
+ clPent:{name:'2-chloro-2-methylpentane', deg:'3', lg:'Cl', ligs:[['CH2CH2CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ shiftBr:{name:'(<i>S</i>)-2-bromo-3-methylbutane', plain:'(S)-2-bromo-3-methylbutane', deg:'2', lg:'Br', ligs:[['CH(CH3)2',110,'p'],['CH3',200,'w'],['H',250,'h']],
+   shift:['CH2CH3','CH3','CH3']},
+ phBr:{name:'(<i>S</i>)-1-bromo-1-phenylpropane', plain:'(S)-1-bromo-1-phenylpropane', deg:'benzylic', lg:'Br', chiral:true, ligs:[['C6H5',110,'p'],['CH2CH3',200,'w'],['H',250,'h']]},
+ tBuOH:{name:'2-methyl-2-propanol', deg:'3', lg:'OH', poor:true, pre:'OH2⁺', out:'H2O', ligs:[['CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ MeBr:{name:'bromomethane', deg:'methyl', lg:'Br', ligs:[['H',110,'p'],['H',200,'w'],['H',250,'h']]},
+ EtBr:{name:'bromoethane', deg:'1', lg:'Br', ligs:[['CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ PrBr:{name:'1-bromopropane', deg:'1', lg:'Br', ligs:[['CH2CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ BuBr:{name:'1-bromobutane', deg:'1', lg:'Br', ligs:[['CH2CH2CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ isoBr:{name:'1-bromo-3-methylbutane', deg:'1', lg:'Br', ligs:[['CH2CH(CH3)2',110,'p'],['H',200,'w'],['H',250,'h']]},
+ pentCl:{name:'1-chloropentane', deg:'1', lg:'Cl', ligs:[['CH2CH2CH2CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ BuOH:{name:'1-butanol', deg:'1', lg:'OH', poor:true, ligs:[['CH2CH2CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ EtOH:{name:'ethanol', deg:'1', lg:'OH', poor:true, ligs:[['CH3',110,'p'],['H',200,'w'],['H',250,'h']]}
+};
+/* ---------- REAGENTS ---------- */
+/* type: weak = neutral weak nucleophile and polar protic solvent; acid = HBr; sb = strong base; sn2 = strong nucleophile in DMSO; nonpolar */
+const REAG={
+ H2O:{f:'H<sub>2</sub>O', sp:'water', bt:'H2O', nu:'OH', nuMid:'OH2⁺', type:'weak', acc:'H2O', accH:'H3O⁺', accName:'a water molecule'},
+ MeOH:{f:'CH<sub>3</sub>OH', sp:'methanol', bt:'MeOH', nu:'OCH3', nuMid:'O⁺(H)CH3', type:'weak', acc:'CH3OH', accH:'CH3OH2⁺', accName:'a methanol molecule'},
+ EtOHr:{f:'CH<sub>3</sub>CH<sub>2</sub>OH', sp:'ethanol', bt:'EtOH', nu:'OCH2CH3', nuMid:'O⁺(H)CH2CH3', type:'weak', acc:'CH3CH2OH', accH:'CH3CH2OH2⁺', accName:'an ethanol molecule'},
+ HBr:{f:'HBr', sp:'hydrobromic acid', bt:'HBr', nu:'Br', type:'acid'},
+ NaOH:{f:'NaOH', sp:'sodium hydroxide', bt:'HO⁻', ion:'HO<sup>−</sup>', type:'sb'},
+ NaOHaq:{f:'NaOH<br>in H<sub>2</sub>O', sp:'sodium hydroxide in water', bt:'HO⁻', ion:'HO<sup>−</sup>', type:'sb'},
+ NaOMe:{f:'NaOCH<sub>3</sub>', sp:'sodium methoxide', bt:'MeO⁻', ion:'Methoxide', type:'sb'},
+ tBuOK:{f:'<i>t</i>-BuOK', sp:'potassium tert-butoxide', bt:'tBuO⁻', ion:'<i>t</i>-BuO<sup>−</sup>', type:'sb', bulky:true},
+ NaN3:{f:'NaN<sub>3</sub><br>in DMSO', sp:'sodium azide in DMSO', bt:'N3⁻', ion:'N<sub>3</sub><sup>−</sup>', type:'sn2'},
+ NaCN:{f:'NaCN<br>in DMSO', sp:'sodium cyanide in DMSO', bt:'CN⁻', ion:'CN<sup>−</sup>', type:'sn2'},
+ hexane:{f:'hexane', sp:'hexane (nonpolar)', bt:'C6H14', type:'nonpolar'}
+};
+/* ---------- PRODUCTS of the pairs that work (two entries = racemic mixture) ---------- */
+const PROD={
+ 'tBuCl|H2O':{p:[{html:'(CH<sub>3</sub>)<sub>3</sub>COH, 2-methyl-2-propanol', plain:'2-methyl-2-propanol'}],
+   note:'Three steps: <b>1</b> Cl<sup>−</sup> leaves on its own (slow). <b>2</b> Water attacks the carbocation. <b>3</b> Another water takes H<sup>+</sup>. Step 1 is the slow step, so the rate depends only on the substrate: rate = <i>k</i>[substrate].'},
+ 'tamCl|H2O':{p:[{html:'2-methyl-2-butanol', plain:'2-methyl-2-butanol'}], note:'Water as the nucleophile gives an <b>alcohol</b>.'},
+ 'tamCl|MeOH':{p:[{html:'2-methoxy-2-methylbutane', plain:'2-methoxy-2-methylbutane'}], note:'Methanol as the nucleophile gives a methyl <b>ether</b>.'},
+ 'tamCl|EtOHr':{p:[{html:'2-ethoxy-2-methylbutane', plain:'2-ethoxy-2-methylbutane'}], note:'Ethanol as the nucleophile gives an ethyl <b>ether</b>.'},
+ 'tBuI|MeOH':{p:[{html:'(CH<sub>3</sub>)<sub>3</sub>COCH<sub>3</sub>, <i>tert</i>-butyl methyl ether (MTBE)', plain:'tert-butyl methyl ether'}],
+   note:'With an alcohol as the nucleophile, the product is an <b>ether</b>. I<sup>−</sup> is the best halide leaving group, so this carbocation forms fastest.'},
+ 'phCl|H2O':{p:[{html:'(<i>R</i>)-1-phenyl-1-propanol', plain:'(R)-1-phenyl-1-propanol', side:'L'},{html:'(<i>S</i>)-1-phenyl-1-propanol', plain:'(S)-1-phenyl-1-propanol', side:'R'}],
+   note:'This carbon is 2°, but it is next to a benzene ring (<b>benzylic</b>). The ring spreads out the + charge by resonance, so S<sub>N</sub>1 works. Both enantiomers form: a <b>racemic mixture</b>.'},
+ 'tBuBr|H2O':{p:[{html:'(CH<sub>3</sub>)<sub>3</sub>COH, 2-methyl-2-propanol', plain:'2-methyl-2-propanol'}],
+   note:'Three steps: <b>1</b> Br<sup>−</sup> leaves on its own (slow). <b>2</b> Water attacks the carbocation. <b>3</b> Another water takes H<sup>+</sup>. Step 1 is the slow step, so the rate depends only on the substrate: rate = <i>k</i>[substrate].'},
+ 'tBuBr|MeOH':{p:[{html:'(CH<sub>3</sub>)<sub>3</sub>COCH<sub>3</sub>, <i>tert</i>-butyl methyl ether (MTBE)', plain:'tert-butyl methyl ether'}],
+   note:'With an alcohol as the nucleophile, the product is an <b>ether</b>. This is called <b>solvolysis</b>: the solvent is the nucleophile.'},
+ 'tamBr|H2O':{p:[{html:'2-methyl-2-butanol', plain:'2-methyl-2-butanol'}], note:'Water as the nucleophile gives an <b>alcohol</b>.'},
+ 'tamBr|MeOH':{p:[{html:'2-methoxy-2-methylbutane', plain:'2-methoxy-2-methylbutane'}], note:'Methanol as the nucleophile gives a methyl <b>ether</b>.'},
+ 'tamBr|EtOHr':{p:[{html:'2-ethoxy-2-methylbutane', plain:'2-ethoxy-2-methylbutane'}], note:'Ethanol as the nucleophile gives an ethyl <b>ether</b>.'},
+ 'hexBr|MeOH':{p:[{html:'(<i>S</i>)-3-methoxy-3-methylhexane', plain:'(S)-3-methoxy-3-methylhexane', side:'L'},{html:'(<i>R</i>)-3-methoxy-3-methylhexane', plain:'(R)-3-methoxy-3-methylhexane', side:'R'}],
+   note:'The flat carbocation is open on both sides. Attack from one side gives (<i>S</i>), from the other side (<i>R</i>): a <b>racemic mixture</b>. (Real reactions often give a little more inversion.)'},
+ 'shiftBr|H2O':{p:[{html:'2-methyl-2-butanol (major product)', plain:'2-methyl-2-butanol'}],
+   note:'The 2° carbocation became 3° by a <b>hydride shift</b>: CH<sub>3</sub>–C<sup>+</sup>H–CH(CH<sub>3</sub>)<sub>2</sub> → CH<sub>3</sub>–CH<sub>2</sub>–C<sup>+</sup>(CH<sub>3</sub>)<sub>2</sub>. The OH ends up on a <b>different carbon</b> than the Br.'},
+ 'clPent|H2O':{p:[{html:'2-methyl-2-pentanol', plain:'2-methyl-2-pentanol'}], note:'Polar protic solvents like water stabilize the carbocation and the Cl<sup>−</sup> ion, which helps S<sub>N</sub>1.'},
+ 'tBuOH|HBr':{p:[{html:'(CH<sub>3</sub>)<sub>3</sub>CBr, 2-bromo-2-methylpropane', plain:'2-bromo-2-methylpropane'}],
+   note:'First H<sup>+</sup> from HBr turned the poor leaving group (HO<sup>−</sup>) into a good one (H<sub>2</sub>O). Then Br<sup>−</sup> attacked the carbocation.'},
+ 'phBr|H2O':{p:[{html:'(<i>R</i>)-1-phenyl-1-propanol', plain:'(R)-1-phenyl-1-propanol', side:'L'},{html:'(<i>S</i>)-1-phenyl-1-propanol', plain:'(S)-1-phenyl-1-propanol', side:'R'}],
+   note:'This carbon is 2°, but it is next to a benzene ring (<b>benzylic</b>). The ring spreads out the + charge by resonance, so S<sub>N</sub>1 works. Both enantiomers form: a <b>racemic mixture</b>.'}
+};
+/* ---------- SHOTS ---------- */
+const ROUNDS=[
+ {subs:['tBuCl','BuI','EtOH'], balls:['H2O','NaOH','NaOMe']},
+ {subs:['hexBr','PrCl','MeI'], balls:['MeOH','NaOMe','tBuOK']},
+ {subs:['BuBr','EtI','tamCl'], balls:['H2O','MeOH','EtOHr']},
+ {subs:['tBuI','PrBr','MeBr'], balls:['MeOH','NaN3','NaOMe']},
+ {subs:['shiftBr','isoBr','MeI'], balls:['H2O','NaOH','NaCN']},
+ {subs:['clPent','pentCl','EtI'], balls:['H2O','hexane','NaOHaq']},
+ {subs:['tBuOH','BuOH','EtOH'], balls:['HBr','NaOH','H2O']},
+ {subs:['phCl','PrI','BuBr'], balls:['H2O','NaOH','NaCN']}
+];
+const LG_WORD={I:'an excellent leaving group (iodide leaves fastest)',Br:'a good leaving group',Cl:'a good leaving group (chloride leaves a little more slowly than bromide)'};
+const CARBON_WORD={'3':'tertiary (3°)','2':'secondary (2°)',benzylic:'benzylic (next to a benzene ring)','1':'primary (1°)',methyl:'a methyl carbon'};
+
+/* ---------- the rules: what does this pair do? ---------- */
+function judge(s,r){
+  const prim = s.deg==='1'||s.deg==='methyl';
+  if(s.poor&&r.type!=='acid') return {k:'stay', v:30, why:`${s.name} has an OH group. HO<sup>−</sup> is a <b>poor leaving group</b>, and without an acid it does not leave.${r.type==='sb'?' (A base only takes the H<sup>+</sup> from the OH.)':''}`};
+  if(r.type==='sb'){
+    if(prim&&(!r.bulky||s.deg==='methyl')) return {k:'sn2', v:0, why:`${r.ion||r.f} is a strong nucleophile (and a strong base), and ${s.name} has an open ${s.deg==='methyl'?'methyl':'primary (1°)'} carbon. So it does <b>S<sub>N</sub>2</b>: one step, backside attack. That is the S<sub>N</sub>2 court, not S<sub>N</sub>1!`};
+    return {k:'base', v:32, why:`${r.ion||r.f} is a <b>strong base</b>${r.bulky?', and it is bulky':''}. ${prim?'It':'With this substrate it'} removes a β-H and makes an alkene (E2). S<sub>N</sub>1 needs a weak nucleophile.`};
+  }
+  if(r.type==='sn2') return {k:'sn2', v:33, why:`${r.ion} in DMSO is a strong nucleophile in a polar aprotic solvent: the <b>S<sub>N</sub>2 setup</b>, not S<sub>N</sub>1. Wrong field!`};
+  if(r.type==='nonpolar') return {k:'stay', v:31, why:`Hexane is <b>nonpolar</b>. It cannot stabilize the carbocation and the ${s.lg}<sup>−</sup> ion, so the leaving group does not leave. S<sub>N</sub>1 needs a polar protic solvent.`};
+  if(prim){
+    const extra = (r.type==='acid'&&s.poor) ? ' (HBr does convert a 1° alcohol, but by S<sub>N</sub>2, not S<sub>N</sub>1.)' : '';
+    return {k:'stay', v:29, why:`${s.name} has its leaving group on ${s.deg==='methyl'?'a methyl carbon':'a <b>primary (1°)</b> carbon'}. That carbocation is far too unstable, so the leaving group never leaves on its own. No S<sub>N</sub>1.${extra}`};
+  }
+  if(!s.poor&&r.type==='acid') return {k:'stay', v:0, why:`HBr would only swap Br for Br here. Pick a weak nucleophile instead.`};
+  const why = r.type==='acid'
+    ? `HBr gives H<sup>+</sup> to turn OH into a good leaving group (H<sub>2</sub>O), and Br<sup>−</sup> to be the nucleophile. The carbon is ${CARBON_WORD[s.deg]}, so the carbocation is stable.`
+    : `The carbon is ${CARBON_WORD[s.deg]}, so its carbocation is stable enough, and ${s.lg}<sup>−</sup> is ${LG_WORD[s.lg]}. ${r.f} is a weak nucleophile and a polar protic solvent: S<sub>N</sub>1.`;
+  return {k:'ok', why};
+}
+
+/* condensed formulas written toward the left of the carbon */
+const REV={CH3:'H3C',OH:'HO',OCH3:'CH3O',OCH2CH3:'CH3CH2O','OH2⁺':'H2O⁺','O⁺(H)CH3':'CH3(H)O⁺','O⁺(H)CH2CH3':'CH3CH2(H)O⁺',CH2CH3:'CH3CH2',CH2CH2CH3:'CH3CH2CH2',C6H5:'C6H5','CH(CH3)2':'(CH3)2CH',Br:'Br'};
+const BOND_WORD={p:'in the plane of the page',w:'on a wedge (toward you)',h:'on a dashed bond (away from you)'};
+const SPOKEN={H:'H',CH3:'a methyl group',CH2CH3:'an ethyl group',CH2CH2CH3:'a propyl group',CH2CH2CH2CH3:'a butyl group',C6H5:'a phenyl ring','CH(CH3)2':'an isopropyl group','CH2CH(CH3)2':'an isobutyl group'};
+
+/* ---------- drawing ---------- */
+const $=id=>document.getElementById(id);
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function addLabel(parent,x,y,s,cls){
+  const t=el('text',{x,y,'text-anchor':'middle','dominant-baseline':'central',class:cls},parent);
+  let sub=false, cur=null;
+  for(const c of s){
+    const d=/\d/.test(c);
+    if(!cur||d!==sub){ const attrs={}; if(cur&&d!==sub) attrs.dy=d?5:-5; if(d) attrs['font-size']='12'; cur=el('tspan',attrs,t); sub=d; }
+    cur.textContent+=c;
+  }
+  return t;
+}
+function estW(s){let w=0;for(const c of s)w+=/\d/.test(c)?7:(/[()⁺⁻]/.test(c)?6:11);return w;}
+function bond(g,ux,uy,len,kind,cls){
+  const x0=ux*11,y0=uy*11,x1=ux*len,y1=uy*len;
+  if(kind==='w'){ const nx=-uy*4,ny=ux*4; el('polygon',{points:`${x0},${y0} ${x1+nx},${y1+ny} ${x1-nx},${y1-ny}`,fill:'#1b1b1b'},g); }
+  else if(kind==='h'){ for(let i=1;i<=6;i++){const t=i/6,px=x0+(x1-x0)*t,py=y0+(y1-y0)*t,h=.6+3.6*t;
+      el('line',{x1:px-uy*h,y1:py+ux*h,x2:px+uy*h,y2:py-ux*h,class:'bnd','stroke-width':1.8},g);} }
+  else{ const ln=el('line',{x1:x0,y1:y0,x2:x1,y2:y1,class:'bnd'+(cls?' '+cls:'')},g); if(kind==='d') ln.setAttribute('stroke-dasharray','5 5'); }
+}
+function labelAt(g,ux,uy,len,t,cls){
+  const s=ux<-.4?(REV[t]||t):t;
+  const off=8+Math.abs(ux)*estW(s)/2+Math.abs(uy)*9;
+  addLabel(g,ux*(len+off),uy*(len+off),s,cls);
+}
+/* t = 0 starting arrangement, 0.5 flat carbocation, 1 inverted arrangement */
+const TS_ANG={110:90,200:240,250:300}, PROD_ANG={110:70,200:340,250:290};
+function drawMol(g,st){
+  g.textContent='';
+  if(st.card!==false) el('rect',{x:-150,y:-80,width:300,height:160,rx:12,class:'card'},g);
+  if(!st.ligs){ addLabel(g,0,-12,'Choose a substrate','capd'); addLabel(g,0,14,'(the target)','capd'); return; }
+  if(st.cation){
+    const o=el('g',{opacity:st.cation},g);
+    el('ellipse',{cx:-33,cy:0,rx:17,ry:11,class:'lobe'},o);
+    el('ellipse',{cx:33,cy:0,rx:17,ry:11,class:'lobe'},o);
+  }
+  addLabel(g,0,0,'C','atom');
+  if(st.cation){ const p=addLabel(g,12,-16,'+','plus'); p.setAttribute('opacity',st.cation); }
+  const ordered=st.ligs.slice().sort((p,q)=>(p[2]==='w')-(q[2]==='w'));
+  for(const [t,a,b] of ordered){
+    const ts=TS_ANG[a], pr=PROD_ANG[a], k=st.t||0;
+    const ang = k<.5 ? a+(ts-a)*k*2 : ts+(pr-ts)*(k-.5)*2;
+    const r=ang*Math.PI/180, vx=Math.cos(r), vy=-Math.sin(r);
+    bond(g,vx,vy,L,b); labelAt(g,vx,vy,L,t,'atom');
+  }
+  if(st.lg&&st.lgOp>0){ const gg=el('g',{opacity:st.lgOp},g); bond(gg,1,0,L,'p','lg'); labelAt(gg,1,0,L,st.lg,'lgT'); }
+  if(st.nu){ const ux=st.nuSide==='R'?1:-1; bond(g,ux,0,st.nuD||L,st.nuDash?'d':'p','nu'); labelAt(g,ux,0,st.nuD||L,st.nu,'nuT'); }
+}
+function shiftLigs(s){ return s.ligs.map((l,i)=>[s.shift[i],l[1],l[2]]); }
+
+/* ---------- animation ---------- */
+let reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+function tween(ms,fn,e){
+  return new Promise(res=>{
+    if(reduce){fn(1);res();return;}
+    const t0=performance.now();
+    function step(now){const t=Math.min(1,(now-t0)/ms);fn(e?e(t):t);if(t<1)requestAnimationFrame(step);else res();}
+    requestAnimationFrame(step);
+  });
+}
+function setPos(g,x,y,rot){g.setAttribute('transform',`translate(${x},${y}) rotate(${rot||0})`);}
+function kick(){ const k=$('kickLeg'); return tween(160,t=>k.setAttribute('transform',`rotate(${25-65*t} 108 334)`)).then(()=>tween(380,t=>k.setAttribute('transform',`rotate(${-40+65*t} 108 334)`))); }
+function resetBall(){ const b=$('ballL'); b.querySelector('.blab').textContent=''; setPos(b,FOOT_L.x,FOOT_L.y); b.setAttribute('opacity',1); }
+function fly(g,p0,c,p2,ms){
+  if(p0===FOOT_L) kick();
+  g.setAttribute('opacity',1);
+  return tween(ms,t=>{const u=1-t; setPos(g,u*u*p0.x+2*u*t*c.x+t*t*p2.x, u*u*p0.y+2*u*t*c.y+t*t*p2.y, t*500);});
+}
+function pop(txt,good){
+  const p=$('pop'); p.textContent=txt; p.setAttribute('class','pop'+(good?' good':'')); p.setAttribute('opacity',1);
+  setTimeout(()=>tween(500,t=>p.setAttribute('opacity',1-t)),reduce?2500:1400);
+}
+function caption(txt){ $('cap').textContent=txt; }
+function plainText(html){const d=document.createElement('div');d.innerHTML=html.replace(/<br>/g,' ');return d.textContent;}
+function ballLabel(g,txt){
+  const bl=g.querySelector('.blab'); bl.textContent='';
+  el('rect',{x:-22,y:-28,width:44,height:18,rx:5,fill:'#fff',stroke:'#1849a9'},bl);
+  addLabel(bl,0,-19,txt,'nuT').style.fontSize='12px';
+}
+
+/* ---------- game state ---------- */
+let idx=0, misses=0, clean=0, busy=false, results=[], sel=null, tried=new Set();
+const molA=$('molA'), molB=$('molB'), wrapA=$('wrapA'), wrapB=$('wrapB');
+function subOf(id){ const s=SUBS[id]; return {...s, id, plain:s.plain||s.name}; }
+function describeSub(s){
+  const parts=s.ligs.map(([t,a,b])=>`${SPOKEN[t]||t} ${BOND_WORD[b]}`);
+  return `${s.plain}: a central carbon with ${s.lg} on the right side; ${parts.join('; ')}.`;
+}
+function renderDots(){
+  const d=$('dots'); d.textContent='';
+  ROUNDS.forEach((_,i)=>{const s=document.createElement('span');s.className='dot';
+    if(results[i]===true){s.classList.add('clean');s.textContent='✓';}
+    else if(results[i]===false){s.classList.add('miss');s.textContent='•';}
+    if(i===idx&&results[i]===undefined)s.classList.add('now');
+    d.appendChild(s);});
+  $('scoreTxt').textContent=`Clean goals: ${clean} of ${ROUNDS.length}`;
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function feedback(cls,html){ const fb=$('fb'); fb.className='feedback'+(cls?' '+cls:''); fb.innerHTML=html; }
+
+function loadRound(){
+  const R=ROUNDS[idx]; misses=0; busy=false; sel=null; tried=new Set();
+  $('shotH').textContent=`Shot ${idx+1} of ${ROUNDS.length}`;
+  $('subName').textContent='not chosen yet';
+  wrapA.setAttribute('transform',`translate(${MX},${MY})`); wrapA.setAttribute('opacity',1);
+  wrapB.setAttribute('transform',`translate(${MX},${MY})`); wrapB.setAttribute('opacity',0);
+  drawMol(molA,{});
+  resetBall();
+  caption(''); $('pop').setAttribute('opacity',0);
+  $('fieldDesc').textContent='The goal is empty. Choose a substrate first.';
+  const sb=$('subs'); sb.textContent='';
+  for(const id of shuffle(R.subs)){
+    const s=subOf(id);
+    const b=document.createElement('button'); b.type='button'; b.className='subcard'; b.setAttribute('aria-pressed','false');
+    b.dataset.id=id; b.setAttribute('aria-label',`Substrate: ${plainText(s.name)}`);
+    const svg=document.createElementNS(SVGNS,'svg'); svg.setAttribute('viewBox','-142 -94 226 176'); svg.setAttribute('aria-hidden','true');
+    drawMol(el('g',{},svg),{t:0,ligs:s.ligs,lg:s.lg,lgOp:1,card:false});
+    b.appendChild(svg);
+    const cap=document.createElement('span'); cap.className='subname'; cap.innerHTML=`<span class="selmark">✓ </span>${s.name}`; b.appendChild(cap);
+    b.addEventListener('click',()=>pickSub(id));
+    sb.appendChild(b);
+  }
+  const box=$('balls'); box.textContent='';
+  for(const id of shuffle(R.balls)){
+    const r=REAG[id];
+    const btn=document.createElement('button'); btn.className='ball'; btn.type='button'; btn.dataset.id=id;
+    btn.setAttribute('aria-label',`Kick ${r.sp}, ${plainText(r.f)}`);
+    btn.innerHTML=`<span class="orb" aria-hidden="true"><span${plainText(r.f).replace(/ in .*/,"").length>6?' class="long"':''}>${r.f}</span></span><span class="lab" aria-hidden="true">${r.sp}</span>`;
+    btn.addEventListener('click',()=>choose(id));
+    box.appendChild(btn);
+  }
+  feedback('',`Shot ${idx+1}. <b>Step 1:</b> choose a substrate. <b>Step 2:</b> choose a ball. Find a pair that gives S<sub>N</sub>1.`);
+  $('prodBox').classList.add('hidden');
+  renderDots();
+}
+function pickSub(id){
+  if(busy) return;
+  sel=id; const s=subOf(id);
+  for(const b of $('subs').querySelectorAll('.subcard')) b.setAttribute('aria-pressed', b.dataset.id===id?'true':'false');
+  $('subName').innerHTML=s.name;
+  drawMol(molA,{t:0,ligs:s.ligs,lg:s.lg,lgOp:1});
+  $('fieldDesc').textContent='In the goal: '+describeSub(s);
+}
+function lockAll(){ for(const b of document.querySelectorAll('#subs button, #balls button')) b.disabled=true; }
+
+async function choose(rid){
+  if(busy) return;
+  if(!sel){ feedback('bad','<span class="tag">First choose a substrate.</span> Click one of the molecules above the balls.'); hush(); say(8); return; }
+  const s=subOf(sel), r=REAG[rid], res=judge(s,r), key=sel+'|'+rid;
+  busy=true;
+  $('field').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  if(!reduce) await new Promise(q=>setTimeout(q,450));
+  ballLabel($('ballL'),r.bt);
+  if(res.k==='ok'){
+    if(results[idx]===undefined){ results[idx]=(misses===0); if(misses===0) clean++; }
+    lockAll(); renderDots();
+    goals++;
+    await playSN1(s,r);
+    const cleanShot=results[idx]===true; streak=cleanShot?streak+1:0;
+    say(cleanShot?(streak===5?25:streak===3?24:[19,20,21]):[22,23]);
+    finishRound(s,r,res,key);
+  }else{
+    const again=tried.has(key); tried.add(key);
+    if(!again){ misses++; if(results[idx]===undefined){results[idx]=false; renderDots();} }
+    hush(); say([26,27,28]);
+    await missAnim(res.k,s);
+    const rl = res.v||0;
+    if(rl) say(rl);
+    if(misses>=2&&!again) say(misses%2?35:34);
+    feedback('bad',`<span class="tag">✗ Miss${again?' (you tried this pair before)':''}.</span> <b>${s.name} + ${plainText(r.f)}:</b> ${res.why}`+
+      (misses>=2?'<div class="hint"><b>Hint:</b> Check the substrates first. Which one can make a stable carbocation (3° or benzylic)? Then pick a weak nucleophile in a polar protic solvent (or an acid for an OH group).</div>':''));
+    busy=false;
+  }
+}
+
+async function missAnim(k,s){
+  const b=$('ballL');
+  if(k==='base'){
+    await fly(b,FOOT_L,{x:330,y:-20},{x:470,y:84},850);
+    await fly(b,{x:470,y:84},{x:400,y:120},{x:360,y:395},650);
+    pop('Grabbed a β-H: elimination!');
+  }else if(k==='sn2'){
+    await fly(b,FOOT_L,{x:420,y:-160},{x:790,y:-30},1000);
+    pop('Over the bar: that is the SN2 court!');
+  }else{
+    const hit={x:MX-1.7*L-14,y:MY};
+    await fly(b,FOOT_L,{x:330,y:-10},hit,850);
+    await tween(250,t=>wrapA.setAttribute('transform',`translate(${MX+Math.sin(t*Math.PI*4)*4},${MY})`));
+    await fly(b,hit,{x:440,y:200},{x:380,y:395},600);
+    pop(`${s.lg} won’t leave!`);
+  }
+  await tween(300,t=>b.setAttribute('opacity',1-t));
+  resetBall();
+}
+
+async function playSN1(s,r){
+  const st={t:0,ligs:s.ligs,lg:s.lg,lgOp:1};
+  const out=(s.out||s.lg+'⁻');
+  setPos($('ballL'),FOOT_L.x,FOOT_L.y); $('ballL').setAttribute('opacity',1);
+  let n=1;
+  const narrate = goals<=2;
+  if(s.pre){
+    caption(`Step ${n++} (fast): H⁺ adds to the OH`);
+    st.lg=s.pre; drawMol(molA,st);
+    pop('H⁺ joins the OH',true); await Promise.all([wait(1500), say(13)]);
+  }
+  caption(`Step ${n++} (slow): ${out.replace('H2O','H₂O')} leaves on its own`);
+  const v9 = narrate&&!s.pre ? say(9) : null;
+  await wait(500);
+  const lgG=el('g',{},$('field'));
+  await tween(1600,t=>{
+    st.lgOp=0; st.t=.5*t; st.cation=t; drawMol(molA,st);
+    lgG.textContent=''; addLabel(lgG,MX+L+30+130*t,MY-60*t,out,'lgT').setAttribute('opacity',1-t*.8);
+  });
+  lgG.remove();
+  st.t=.5; st.cation=1; drawMol(molA,st);
+  $('fieldDesc').textContent='The leaving group has left. The carbon is now a flat carbocation with a positive charge and an empty p orbital on both sides.';
+  await v9;
+  caption('A flat carbocation: the goal is wide open');
+  await Promise.all([wait(1100), narrate ? say(10) : null]);
+  if(s.shift){
+    caption('Hydride shift: the + moves to a 3° carbon');
+    await tween(450,t=>wrapA.setAttribute('opacity',1-t));
+    st.ligs=shiftLigs(s); drawMol(molA,st);
+    await tween(450,t=>wrapA.setAttribute('opacity',t));
+    await Promise.all([wait(1100), say(14)]);
+  }
+  caption(`Step ${n++} (fast): the nucleophile attacks`);
+  const first=r.nuMid||r.nu;
+  if(narrate) await say(11);
+  await fly($('ballL'),FOOT_L,{x:330,y:-10},{x:MX-1.7*L-14,y:MY},900);
+  $('ballL').setAttribute('opacity',0);
+  if(s.chiral){
+    const stB={...st}; drawMol(molB,stB); wrapB.setAttribute('opacity',1);
+    await tween(700,t=>{
+      wrapA.setAttribute('transform',`translate(${MX-77*t},${MY}) scale(${1-.5*t})`);
+      wrapB.setAttribute('transform',`translate(${MX+77*t},${MY}) scale(${1-.5*t})`);
+    },ease);
+    st.nu=stB.nu=first; st.nuSide='L'; stB.nuSide='R';
+    await tween(900,t=>{
+      st.t=.5+.5*t; stB.t=.5-.5*t; st.cation=stB.cation=1-t; st.nuD=stB.nuD=L*(1.6-.6*t);
+      st.nuDash=stB.nuDash=t<.6; drawMol(molA,st); drawMol(molB,stB);
+    },ease);
+    pop('Both sides! Two products',true);
+    await say(15);
+    if(r.nuMid){ await wait(1000); await protonStep(n++,[st,stB],[molA,molB],r.nu,r); }
+    caption('GOAL!');
+    await tween(800,t=>{
+      wrapA.setAttribute('transform',`translate(${MX-77},${MY+150*t*t}) scale(.5)`);
+      wrapB.setAttribute('transform',`translate(${MX+77},${MY+150*t*t}) scale(.5)`);
+    });
+  }else{
+    st.nu=first; st.nuSide='L';
+    await tween(900,t=>{ st.t=.5+.5*t; st.cation=1-t; st.nuD=L*(1.6-.6*t); st.nuDash=t<.6; drawMol(molA,st); },ease);
+    if(r.nuMid){ await wait(1000); await protonStep(n++,[st],[molA],r.nu,r); }
+    caption('GOAL!');
+    await tween(800,t=>wrapA.setAttribute('transform',`translate(${MX},${MY+130*t*t}) scale(${1-.3*t})`));
+  }
+  pop('GOAL!',true); cheer();
+  await Promise.all([wait(600), say([16,17,18])]);
+  caption('');
+}
+function pill(g,x,y,txt){ const p=el('g',{},g), w=estW(txt)+12; el('rect',{x:x-w/2,y:y-12,width:w,height:24,rx:7,fill:'#fff',stroke:'#7a8a92'},p); addLabel(p,x,y,txt,'atom'); return p; }
+async function protonStep(n,states,gs,finalNu,r){
+  const acc=r.acc||'H2O', accH=r.accH||'H3O⁺';
+  caption(`Step ${n} (fast): ${r.accName||'a solvent molecule'} takes H⁺`);
+  const v12 = goals<=2 ? say(12) : null;
+  /* where the O-H label sits on each card */
+  const spots=states.map((st,i)=>{
+    const side=st.nuSide==='R'?1:-1, shown=side<0?(REV[st.nu]||st.nu):st.nu;
+    return {g:gs[i], side, x: side*(L+8+estW(shown)/2)};
+  });
+  const layer=()=>spots.map(p=>{ const t=el('g',{},p.g); return t; });
+  /* 1: the solvent molecule moves in under the O-H */
+  let tmp=layer();
+  await tween(800,t=>spots.forEach((p,i)=>{ tmp[i].textContent='';
+    pill(tmp[i], p.x+p.side*40*(1-t), 52+60*(1-t), acc); }),ease);
+  /* 2: H+ hops from the oxygen onto the solvent molecule */
+  await tween(700,t=>spots.forEach((p,i)=>{ tmp[i].textContent='';
+    pill(tmp[i], p.x, 52, acc);
+    el('line',{x1:p.x,y1:12,x2:p.x,y2:40,stroke:'#a3231b','stroke-width':1.6,'stroke-dasharray':'3 3'},tmp[i]);
+    addLabel(tmp[i], p.x+10, 8+30*t, 'H⁺', 'lgT'); }),ease);
+  /* 3: the product is neutral now; H3O+ (or ROH2+) leaves */
+  for(let i=0;i<states.length;i++){ states[i].nu=finalNu; drawMol(gs[i],states[i]); }
+  tmp=layer();
+  await tween(900,t=>spots.forEach((p,i)=>{ tmp[i].textContent='';
+    pill(tmp[i], p.x+p.side*30*t, 52+70*t, accH).setAttribute('opacity',1-t*.9); }));
+  spots.forEach((p,i)=>tmp[i].remove());
+  await Promise.all([wait(500), v12]);
+}
+
+function finishRound(s,r,res,key){
+  renderDots();
+  const P=PROD[key]||{p:[{html:'(product)',plain:'product'}]};
+  const cleanTxt = results[idx]===true ? ' Clean goal!' : '';
+  feedback('ok',`<span class="tag">✓ Goal!${cleanTxt}</span> <b>${s.name} + ${plainText(r.f)}:</b> ${res.why}`);
+  const cards=$('prodCards'); cards.textContent='';
+  const ligs = s.shift ? shiftLigs(s) : s.ligs;
+  const racemic = P.p.length>1;
+  for(const p of P.p){
+    const side=p.side||'L';
+    const wrap=document.createElement('div'); wrap.className='pcard';
+    const svg=document.createElementNS(SVGNS,'svg'); svg.setAttribute('viewBox','-142 -94 226 176'); svg.setAttribute('role','img');
+    const ti=el('title',{},svg);
+    ti.textContent = racemic
+      ? `Product: ${p.plain}. The new group is on the ${side==='L'?'left; the other three groups point right (inversion)':'right; the other three groups keep their starting arrangement (retention)'}.`
+      : `Product: ${p.plain}. The new group is bonded where the leaving group was.`;
+    drawMol(el('g',{},svg),{t:side==='L'?1:0,ligs,nu:r.nu,nuSide:side,nuD:L,card:false});
+    wrap.appendChild(svg);
+    const c=document.createElement('p'); c.style.margin='0';
+    c.innerHTML=`<b>${p.html}</b>`+(racemic?`<br>${side==='L'?'Attack from the left: inversion, about 50%':'Attack from the right: retention, about 50%'}`:'');
+    wrap.appendChild(c); cards.appendChild(wrap);
+  }
+  $('prodH').textContent = racemic ? 'Products: a racemic mixture' : 'Product';
+  $('prodNote').innerHTML=P.note||'';
+  $('nextBtn').textContent = idx===ROUNDS.length-1 ? 'See my score' : 'Next shot';
+  $('prodBox').classList.remove('hidden');
+  busy=false;
+  $('nextBtn').focus();
+}
+
+function next(){ hush(); idx++; if(idx>=ROUNDS.length){ finish(); return; } loadRound(); $('shotH').focus(); say([4,5,6,7]); }
+function finish(){
+  $('game').classList.add('hidden'); $('end').classList.remove('hidden');
+  const pass=clean>=PASS;
+  if(pass){ try{ localStorage.setItem('mechArena.pass.SN1','1'); }catch(e){} }
+  $('endTxt').innerHTML=`You made <b>${clean} of ${ROUNDS.length}</b> clean goals. ` +
+    (pass?`<b>You passed the S<sub>N</sub>1 Field!</b> Next: <a href="e2-volleyball.html">the E2 Court</a>.`
+         :`You need ${PASS} clean goals to pass. Open the S<sub>N</sub>1 checklist and try again.`);
+  $('endH').focus();
+  say(clean===ROUNDS.length?37:pass?36:[38,39]);
+}
+function start(){
+  idx=0; clean=0; results=[];
+  $('intro').classList.add('hidden'); $('end').classList.add('hidden'); $('game').classList.remove('hidden');
+  hush(); streak=0; goals=0; $('voiceCap').textContent='';
+  loadRound(); $('shotH').focus(); say([1,2,3]);
+}
+$('optSound').addEventListener('change',()=>{ if(!voiceOn()) hush(); });
+buildCrowd([[212,14,790,28],[242,28,790,28],[272,14,790,28]]);
+$('optMotion').checked=reduce;
+$('optMotion').addEventListener('change',e=>{reduce=e.target.checked;});
+$('startBtn').addEventListener('click',start);
+$('againBtn').addEventListener('click',start);
+$('nextBtn').addEventListener('click',next);
+/* test hook for local checks */
+window.__T={get idx(){return idx}, set idx(v){idx=v}, loadRound, ROUNDS, SUBS, REAG, PROD, judge, subOf, get clean(){return clean}, setReduce(v){reduce=v}};
+
+/* ---------- REPLAY: the Tournament opens this page with ?replay=substrate|reagent ---------- */
+(function(){
+  const q=new URLSearchParams(location.search), p=q.get('replay'); if(!p) return;
+  const [sid,rid]=p.split('|'); if(!SUBS[sid]||!REAG[rid]) return;
+  document.documentElement.classList.add('replay');
+  const st=document.createElement('style');
+  st.textContent='html.replay h1,html.replay .sub,html.replay .topopts,html.replay .scorebar,html.replay #intro,html.replay #game>details,html.replay #nextBtn,html.replay .pick>h3,html.replay #subs,html.replay #balls,html.replay .noshot,html.replay .target{display:none!important} html.replay main{padding:4px}';
+  document.head.appendChild(st);
+  say=function(){};   /* no announcer in a replay */
+  if(q.get('mute')) $('optSound').checked=false;
+  if(q.get('reduce')){ reduce=true; $('optMotion').checked=true; }
+  start(); if(document.activeElement) document.activeElement.blur();
+  ROUNDS.splice(0,ROUNDS.length,{subs:[sid],balls:[rid]}); idx=0; loadRound();
+  setTimeout(()=>{ const s=document.querySelector('.subcard[data-id="'+sid+'"]'), b=document.querySelector('#balls .ball[data-id="'+rid+'"]'); if(s&&b){ s.click(); b.click(); } },800);
+})();
+</script>
+</body>
+</html>

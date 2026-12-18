@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechanism Arena: SN2 Court (Basketball)</title>
+<style>
+  :root{
+    --teal:#0f6e6e; --teal-d:#0a4f4f; --teal-l:#e3f1f1; --ink:#1b1b1b; --muted:#4a4a4a;
+    --ok:#1d6b2c; --bad:#a3231b; --amber:#fff1cc; --nu:#1849a9; --lg:#a3231b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);background:#f4f7f8;font-size:17px;line-height:1.45}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  h1{font-size:1.6rem;margin:.2em 0 .1em;color:var(--teal-d)}
+  h2{font-size:1.25rem;margin:.3em 0;color:var(--teal-d)}
+  .sub{margin:0 0 .6em;color:var(--muted)}
+  .panel{background:#fff;border:2px solid var(--teal);border-radius:14px;padding:14px 16px;margin:12px 0}
+  .hidden{display:none !important}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  button{font:inherit;cursor:pointer}
+  .btn{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:.6em 1.3em;font-weight:600;min-height:44px}
+  .btn:hover{background:var(--teal-d)}
+  :focus-visible{outline:3px solid #ffb300;outline-offset:3px}
+  .scorebar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;font-weight:600}
+  .dots{display:flex;gap:6px}
+  .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--teal);display:grid;place-items:center;font-size:13px;color:#fff;background:#fff}
+  .dot.clean{background:var(--ok);border-color:var(--ok)}
+  .dot.miss{background:#fff;border-color:var(--bad);color:var(--bad)}
+  .dot.now{box-shadow:0 0 0 3px #ffb300}
+  .court{max-width:820px;margin:0 auto;width:100%;height:auto;display:block;border-radius:12px;background:#eaf2f6}
+  .target{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 2px}
+  .target b{color:var(--teal-d)}
+  .balls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0 4px}
+  .ball{background:none;border:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:96px;border-radius:12px}
+  .orb{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.05rem;color:#111;
+       background:radial-gradient(circle at 35% 30%,#ffc785,#f08a24 60%,#c8650c);border:2px solid #7a3d05;position:relative;overflow:hidden}
+  .orb::before,.orb::after{content:"";position:absolute;border:1.5px solid rgba(60,25,0,.45);border-radius:50%}
+  .orb::before{width:150%;height:60%;left:-25%;top:-32%}
+  .orb::after{width:150%;height:60%;left:-25%;bottom:-32%}
+  .orb span{position:relative;z-index:1;background:rgba(255,255,255,.82);padding:1px 6px;border-radius:6px}
+  .orb span.long{font-size:.74rem;padding:1px 3px}
+  .ball .lab{font-size:.85rem;color:var(--muted);max-width:110px;text-align:center}
+  .ball:hover .orb{transform:translateY(-3px)}
+  .ball[disabled]{cursor:not-allowed}
+  .ball[disabled] .orb{filter:grayscale(1);opacity:.55}
+  .ball.wrong .lab::before{content:"✗ ";color:var(--bad);font-weight:700}
+  .noshot{align-self:center;background:#fff;border:2px dashed var(--teal);color:var(--teal-d);border-radius:12px;padding:.6em 1em;font-weight:700;min-height:44px;max-width:170px}
+  .noshot[disabled]{opacity:.5;cursor:not-allowed}
+  .feedback{min-height:3.2em;border-radius:10px;padding:10px 14px;margin-top:8px;background:var(--teal-l)}
+  .feedback.ok{background:#e4f3e6;border-left:6px solid var(--ok)}
+  .feedback.bad{background:#fbe9e7;border-left:6px solid var(--bad)}
+  .feedback .tag{font-weight:700}
+  .feedback.ok .tag{color:var(--ok)} .feedback.bad .tag{color:var(--bad)}
+  .hint{background:var(--amber);border-radius:8px;padding:6px 10px;margin-top:6px}
+  .product{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .product svg{width:240px;max-width:100%;height:auto;background:#fff;border:2px solid var(--teal);border-radius:12px}
+  details{margin-top:10px}
+  summary{font-weight:700;color:var(--teal-d);cursor:pointer;min-height:32px}
+  .rules li{margin:.15em 0}
+  .opts{display:flex;gap:18px;flex-wrap:wrap;font-size:.95rem;margin-top:6px}
+  .opts label{display:flex;gap:6px;align-items:center;min-height:32px}
+  .opts input{width:22px;height:22px}
+  svg text{font-family:"Segoe UI",Calibri,Arial,sans-serif}
+  .atom{font-size:17px;fill:#1b1b1b;font-weight:600}
+  .nuT{font-size:17px;fill:var(--nu);font-weight:700}
+  .lgT{font-size:17px;fill:var(--lg);font-weight:700}
+  .bnd{stroke:#1b1b1b;stroke-width:2.4;stroke-linecap:round}
+  .bnd.nu{stroke:var(--nu)} .bnd.lg{stroke:var(--lg)}
+  .card{fill:#fff;stroke:var(--teal);stroke-width:2.5}
+  .pop{font-size:26px;font-weight:800;fill:var(--bad);stroke:#fff;stroke-width:5px;paint-order:stroke}
+  .pop.good{fill:var(--ok)}
+  .cap{font-size:15px;font-weight:700;fill:var(--teal-d)}
+  .zoomMol{display:none}
+  main{max-width:1420px}
+  .stage{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 18px;align-items:start}
+  .stageL{min-width:0}
+  .stage svg.court,.stage svg.field{display:block;margin:0 auto;height:auto;width:min(100%, calc((100vh - 190px) * 1.818));min-width:min(100%,300px)}
+  @media (min-width:1100px){
+    .stage{grid-template-columns:minmax(0,1fr) 486px}
+    .pick h3{margin-top:2px}
+    .subs{gap:6px}
+    .stage .subs{flex-wrap:nowrap}
+    .stage .subcard{width:154px;min-width:0;padding:4px 2px 6px;flex:0 0 154px}
+    .stage .subcard svg{width:146px;height:auto}
+    .subname{font-size:.78rem;line-height:1.2}
+    .balls{gap:6px}
+    .ball{min-width:84px}
+    .orb{width:74px;height:74px;font-size:.92rem}
+    .pick .feedback{font-size:.95rem}
+  }
+  .topopts{margin:0 0 8px}
+  .voicecap{min-height:1.6em;margin:6px 0 0;padding:6px 12px;border-radius:10px;background:#fff8e1;border:1px solid #e0c36a;font-size:.98rem}
+  .pick h3{font-size:1.05rem;margin:12px 0 4px;color:var(--teal-d)}
+  .subs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .subcard{background:#fff;border:2px solid #9aa;border-radius:12px;padding:6px 6px 8px;width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}
+  .subcard svg{width:180px;height:auto}
+  .subcard:hover{border-color:var(--teal)}
+  .subcard[aria-pressed="true"]{border:3px solid var(--teal);background:var(--teal-l);box-shadow:0 0 0 3px #ffb300}
+  .subcard[disabled]{cursor:not-allowed;opacity:.6}
+  .subname{font-size:.9rem;font-weight:600}
+  .selmark{display:none;color:var(--ok)}
+  .subcard[aria-pressed="true"] .selmark{display:inline}
+  @media (max-width:560px){ .subs{gap:8px} .subcard{width:calc(50% - 4px);padding:4px 2px 6px} .subcard svg{width:100%;height:auto} }
+  @media (max-width:560px){ .zoomMol{display:block;width:240px;margin:8px auto 0} .orb{width:72px;height:72px;font-size:.95rem} .ball{min-width:80px} body{font-size:16px} }
+  .backnav{margin:0 0 6px;font-size:.95rem} .backnav a{color:var(--teal-d);font-weight:600}
+  html.replay .backnav{display:none}
+</style>
+</head>
+<body>
+<main>
+  <nav class="backnav" aria-label="Mechanism Arena levels"><a href="index.html"><span aria-hidden="true">← </span>All Mechanism Arena levels</a></nav>
+  <h1>Mechanism Arena: SN2 Court</h1>
+  <p class="sub">Basketball for S<sub>N</sub>2 reactions. Level 1 of 5.</p>
+  <div class="opts topopts">
+    <label><input type="checkbox" id="optSound" checked> Sound (coach’s voice)</label>
+    <label><input type="checkbox" id="optMotion"> Reduce motion (skip the animations)</label>
+  </div>
+
+  <!-- INTRO -->
+  <section id="intro" class="panel" aria-labelledby="introH">
+    <h2 id="introH">How to play</h2>
+    <p>Each shot gives you three <b>substrates</b> and several basketballs (<b>reagents</b>). First choose a substrate: it goes
+      on the hoop. Then choose a ball. Find a pair that gives an S<sub>N</sub>2 reaction. Some shots have more than one pair that works. If your choice is right, the ball hits the carbon from the back, the leaving group flies out,
+      and the <b>product</b> drops through the net.</p>
+    <p>There are 8 shots. A <b>clean basket</b> means a working pair on the first try. Make at least <b>6 clean baskets</b> to pass the court.</p>
+    <details open>
+      <summary>The S<sub>N</sub>2 checklist</summary>
+      <ul class="rules">
+        <li><b>Strong nucleophile</b>, usually with a negative charge (HO<sup>−</sup>, CN<sup>−</sup>, N<sub>3</sub><sup>−</sup>, I<sup>−</sup>, CH<sub>3</sub>S<sup>−</sup>).</li>
+        <li><b>Open carbon:</b> methyl or primary (1°) is best, secondary (2°) is possible, tertiary (3°) never.</li>
+        <li><b>Good leaving group:</b> a weak base such as I<sup>−</sup>, Br<sup>−</sup> or Cl<sup>−</sup>. HO<sup>−</sup> is a poor leaving group.</li>
+        <li><b>Polar aprotic solvent</b> helps: DMSO, DMF, acetone.</li>
+        <li><b>Watch out:</b> a strong base on a 2° carbon, or a bulky base like <i>t</i>-BuO<sup>−</sup>, gives elimination (E2) instead.</li>
+        <li>The nucleophile attacks from the <b>back side</b>, so the product has the <b>inverted</b> configuration.</li>
+      </ul>
+    </details>
+    <p><button class="btn" id="startBtn">Start the game</button></p>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="panel hidden" aria-labelledby="shotH">
+    <div class="scorebar">
+      <h2 id="shotH" tabindex="-1">Shot 1 of 8</h2>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <span id="scoreTxt">Clean baskets: 0</span>
+    </div>
+    <div class="stage">
+    <div class="stageL">
+    <div class="target">
+      <span>Substrate: <b id="subName"></b></span>
+      <span>Solvent: <b id="solvName"></b></span>
+    </div>
+    <svg id="court" class="court" viewBox="0 0 800 440" role="img" aria-labelledby="courtTitle courtDesc">
+      <title id="courtTitle">Basketball court with the substrate on the hoop</title>
+      <desc id="courtDesc"></desc>
+      <defs>
+        <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0" stop-color="#ffc785"/><stop offset=".6" stop-color="#f08a24"/><stop offset="1" stop-color="#c8650c"/>
+        </radialGradient>
+      </defs>
+      <!-- wall + floor -->
+      <rect x="0" y="0" width="800" height="440" fill="#eaf2f6"/>
+      <rect x="0" y="0" width="800" height="18" fill="#0f6e6e"/>
+      <!-- bleachers + fans -->
+      <rect x="0" y="34" width="800" height="166" fill="#d5e1e7"/>
+      <g fill="#b8c8d0"><rect x="0" y="86" width="800" height="5"/><rect x="0" y="140" width="800" height="5"/><rect x="0" y="194" width="800" height="6"/></g>
+      <g id="crowd" aria-hidden="true" opacity=".9"></g>
+      <rect x="0" y="405" width="800" height="35" fill="#d9a066"/>
+      <g stroke="#c08a50" stroke-width="1.5">
+        <line x1="0" y1="418" x2="800" y2="418"/><line x1="0" y1="430" x2="800" y2="430"/>
+        <line x1="120" y1="405" x2="120" y2="440"/><line x1="330" y1="405" x2="330" y2="440"/><line x1="560" y1="405" x2="560" y2="440"/>
+      </g>
+      <line x1="470" y1="406" x2="470" y2="440" stroke="#fff" stroke-width="3"/>
+      <!-- pole + backboard -->
+      <rect x="742" y="150" width="12" height="258" fill="#55606a"/>
+      <rect x="725" y="398" width="46" height="10" rx="3" fill="#3c444b"/>
+      <rect x="716" y="112" width="12" height="180" fill="#fff" stroke="#55606a" stroke-width="3"/>
+      <rect x="728" y="246" width="16" height="6" fill="#55606a"/>
+      <!-- rim back -->
+      <ellipse cx="640" cy="262" rx="52" ry="9" fill="none" stroke="#b33a12" stroke-width="4"/>
+      <line x1="692" y1="262" x2="716" y2="252" stroke="#b33a12" stroke-width="4"/>
+      <!-- player -->
+      <g id="player" aria-hidden="true">
+        <ellipse cx="112" cy="406" rx="48" ry="6" fill="#000" opacity=".16"/>
+        <g id="pBody">
+        <!-- back arm (relaxed) -->
+        <path d="M92 240 Q78 262 84 288" stroke="#6e4329" stroke-width="11" fill="none" stroke-linecap="round"/>
+        <circle cx="85" cy="292" r="6" fill="#6e4329"/>
+        <!-- legs -->
+        <path d="M100 344 L96 386" stroke="#8d5a3b" stroke-width="13" stroke-linecap="round"/>
+        <path d="M124 344 L130 386" stroke="#6e4329" stroke-width="13" stroke-linecap="round"/>
+        <rect x="88" y="374" width="16" height="16" rx="3" fill="#fff"/><rect x="122" y="374" width="16" height="16" rx="3" fill="#f1f1f1"/>
+        <path d="M84 405 v-11 q0 -5 5 -5 h14 q7 0 13 6 q5 4 5 10z" fill="#fafafa" stroke="#222" stroke-width="1.6"/>
+        <path d="M87 399 h30" stroke="#0f6e6e" stroke-width="3"/>
+        <path d="M118 405 v-11 q0 -5 5 -5 h14 q7 0 13 6 q5 4 5 10z" fill="#fafafa" stroke="#222" stroke-width="1.6"/>
+        <path d="M121 399 h30" stroke="#0f6e6e" stroke-width="3"/>
+        <!-- shorts -->
+        <path d="M86 300 h54 l7 50 q-15 6 -28 0 l-6 -24 l-6 24 q-13 6 -27 0z" fill="#0a4f4f"/>
+        <path d="M89 304 l-5 44 M137 304 l6 44" stroke="#fff" stroke-width="3"/>
+        <!-- jersey (tank top) -->
+        <path d="M90 230 q8 -6 15 -7 q8 10 17 0 q7 1 15 7 l2 22 q-5 5 -5 11 l3 44 h-52 l3 -44 q0 -6 -5 -11z" fill="#0f6e6e" stroke="#0a4f4f" stroke-width="2"/>
+        <path d="M105 223 q8 11 17 0" stroke="#fff" stroke-width="3" fill="none"/>
+        <path d="M91 232 q4 10 4 20 M136 232 q-4 10 -4 20" stroke="#fff" stroke-width="2.5" fill="none"/>
+        <text x="114" y="278" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">SN2</text>
+        <!-- neck + head -->
+        <rect x="106" y="210" width="13" height="14" rx="4" fill="#8d5a3b"/>
+        <circle cx="112" cy="196" r="21" fill="#8d5a3b"/>
+        <ellipse cx="102" cy="199" rx="4" ry="6" fill="#6e4329"/>
+        <path d="M91 193 q1 -26 23 -26 q19 0 21 20 q-10 -9 -23 -7 q-12 2 -21 13z" fill="#1f140d"/>
+        <path d="M92 188 q21 -9 42 -2" stroke="#ffb300" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="123" cy="197" r="2.4" fill="#1b1b1b"/>
+        <path d="M119 191 l8 -1" stroke="#1f140d" stroke-width="2" stroke-linecap="round"/>
+        <path d="M130 198 q4 4 0 7" stroke="#6e4329" stroke-width="2" fill="none"/>
+        <path d="M119 208 q5 4 10 0" stroke="#3a1f12" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- shooting arm -->
+        <path d="M134 238 Q156 224 162 200" stroke="#8d5a3b" stroke-width="11" fill="none" stroke-linecap="round"/>
+        <circle cx="162" cy="197" r="6.5" fill="#8d5a3b"/>
+        </g>
+      </g>
+      <!-- molecule on hoop -->
+      <g id="molWrap" transform="translate(640,170)"><g id="molG"></g></g>
+      <!-- rim front + net (drawn over the molecule) -->
+      <g id="net">
+        <path d="M588 262 q52 14 104 0" fill="none" stroke="#d24a1a" stroke-width="5"/>
+        <g stroke="#fff" stroke-width="2" fill="none" opacity=".95">
+          <path d="M590 265 L604 330 M606 268 L614 332 M624 270 L628 334 M640 271 L640 334 M656 270 L652 334 M674 268 L666 332 M690 265 L676 330"/>
+          <path d="M594 285 q46 12 92 0 M598 305 q42 10 84 0 M603 326 q37 8 74 0"/>
+        </g>
+      </g>
+      <text id="tsCap" class="cap" stroke="#fff" stroke-width="5" paint-order="stroke" x="640" y="80" text-anchor="middle" opacity="0">‡ transition state: Nu---C---LG</text>
+      <!-- flying ball -->
+      <g id="ball" opacity="0">
+        <circle r="19" fill="url(#ballGrad)" stroke="#7a3d05" stroke-width="2"/>
+        <path d="M-19 0 H19 M0 -19 V19" stroke="#5a2c04" stroke-width="1.4" fill="none"/>
+        <g id="ballLab"></g>
+      </g>
+      <text id="pop" class="pop" x="520" y="52" text-anchor="middle" opacity="0"></text>
+    </svg>
+
+    <p id="voiceCap" class="voicecap" aria-hidden="true"></p>
+    </div>
+    <div class="pick">
+      <h3 id="subsH">1. Choose a substrate (the target)</h3>
+      <div class="subs" id="subs" role="group" aria-labelledby="subsH"></div>
+      <h3 id="ballsH">2. Choose a ball (the reagent) and shoot</h3>
+      <div class="balls" id="balls" role="group" aria-labelledby="ballsH"></div>
+  <div id="fb" class="feedback" role="status" aria-live="polite"></div>
+    </div>
+    </div>
+    <div id="prodBox" class="panel hidden" aria-labelledby="prodH">
+      <h2 id="prodH">Product</h2>
+      <div class="product">
+        <svg id="prodSvg" viewBox="-120 -80 240 160" role="img" aria-labelledby="prodSvgT"><title id="prodSvgT">Product structure</title><g id="prodG"></g></svg>
+        <div><p id="prodTxt"></p><p id="prodNote"></p></div>
+      </div>
+      <p><button class="btn" id="nextBtn">Next shot</button></p>
+    </div>
+    <details>
+      <summary>Show the S<sub>N</sub>2 checklist</summary>
+      <ul class="rules">
+        <li><b>Strong nucleophile</b>, usually charged.</li>
+        <li><b>Methyl, 1° or 2° carbon</b>, never 3°.</li>
+        <li><b>Good leaving group</b> (I<sup>−</sup>, Br<sup>−</sup>, Cl<sup>−</sup>), not HO<sup>−</sup>.</li>
+        <li><b>Polar aprotic solvent</b> helps.</li>
+        <li><b>Strong or bulky base</b> on a 2° carbon gives E2 instead.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- END -->
+  <section id="end" class="panel hidden" aria-labelledby="endH">
+    <h2 id="endH" tabindex="-1">Final score</h2>
+    <p id="endTxt"></p>
+    <p><button class="btn" id="againBtn">Play again</button></p>
+  </section>
+</main>
+
+<script>
+'use strict';
+const SVGNS='http://www.w3.org/2000/svg';
+const L=46, MX=640, MY=170, HAND={x:166,y:178};
+const PASS=6;
+
+/* ---------- AUDIENCE: fans in the stands + a crowd cheer (made in the browser, no sound file) ---------- */
+function buildCrowd(rows){
+  const g=$('crowd'); let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const SHIRT=['#0f6e6e','#ffb300','#c0392b','#1849a9','#7b3fa0','#2e7d32','#e67e22','#455a64','#ad1457'];
+  const SKIN=['#f1c27d','#c68b59','#8d5a3b','#e0ac69','#6e4329','#ffdbac'];
+  const HAIR=['#1f140d','#5a3a1a','#a0522d','#2b2b2b','#d4a017'];
+  for(const [y,x0,x1,step] of rows){
+    for(let x=x0;x<=x1;x+=step){
+      const f=el('g',{class:'fan',transform:`translate(${x+(rnd()-.5)*6},${y})`},g);
+      f.dataset.x=f.getAttribute('transform'); f.dataset.ph=rnd();
+      el('path',{class:'arms',d:'M-7 -13 L-12 -3 M7 -13 L12 -3',stroke:SKIN[Math.floor(rnd()*SKIN.length)],'stroke-width':4,'stroke-linecap':'round',fill:'none'},f);
+      el('path',{d:'M-9 0 v-12 q0 -5 5 -5 h8 q5 0 5 5 v12z',fill:SHIRT[Math.floor(rnd()*SHIRT.length)]},f);
+      const sk=SKIN[Math.floor(rnd()*SKIN.length)];
+      el('circle',{cx:0,cy:-23,r:7,fill:sk},f);
+      el('path',{d:'M-7 -24 q0 -8 7 -8 q7 0 7 8 q-3 -4 -7 -4 q-4 0 -7 4z',fill:HAIR[Math.floor(rnd()*HAIR.length)]},f);
+    }
+  }
+}
+let actx=null;
+function cheerSound(){
+  if(!$('optSound').checked) return;
+  try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){ return; }
+  const c=actx, now=c.currentTime+.02, dur=2.6, out=c.createGain(); out.gain.value=.8; out.connect(c.destination);
+  /* the roar: filtered noise that swells and fades */
+  const buf=c.createBuffer(1,Math.floor(c.sampleRate*dur),c.sampleRate), d=buf.getChannelData(0); let last=0;
+  for(let i=0;i<d.length;i++){ const w=Math.random()*2-1; last=(last+.02*w)/1.02; d[i]=last*3.5+w*.15; }
+  const src=c.createBufferSource(); src.buffer=buf;
+  const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=900; bp.Q.value=.6;
+  const g=c.createGain(); g.gain.setValueAtTime(.0001,now); g.gain.exponentialRampToValueAtTime(.35,now+.35); g.gain.setValueAtTime(.35,now+1); g.gain.exponentialRampToValueAtTime(.0001,now+dur);
+  src.connect(bp); bp.connect(g); g.connect(out); src.start(now); src.stop(now+dur);
+  /* a few "whoo!" voices */
+  for(let k=0;k<6;k++){
+    const o=c.createOscillator(), og=c.createGain(), lp=c.createBiquadFilter(), t0=now+.1+Math.random()*.8, f=300+Math.random()*400;
+    o.type='sawtooth'; o.frequency.setValueAtTime(f,t0); o.frequency.exponentialRampToValueAtTime(f*1.6,t0+.35); o.frequency.exponentialRampToValueAtTime(f*1.2,t0+.9);
+    lp.type='lowpass'; lp.frequency.value=1400;
+    og.gain.setValueAtTime(.0001,t0); og.gain.exponentialRampToValueAtTime(.022,t0+.08); og.gain.exponentialRampToValueAtTime(.0001,t0+.9);
+    o.connect(lp); lp.connect(og); og.connect(out); o.start(t0); o.stop(t0+1);
+  }
+  /* clapping */
+  for(let k=0;k<28;k++){
+    const t0=now+.3+Math.random()*2, b=c.createBuffer(1,Math.floor(c.sampleRate*.03),c.sampleRate), dd=b.getChannelData(0);
+    for(let i=0;i<dd.length;i++) dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,3);
+    const s=c.createBufferSource(), hp=c.createBiquadFilter(), cg=c.createGain(); s.buffer=b; hp.type='highpass'; hp.frequency.value=1200; cg.gain.value=.12;
+    s.connect(hp); hp.connect(cg); cg.connect(out); s.start(t0);
+  }
+}
+function cheer(){
+  cheerSound();
+  const fans=[...document.querySelectorAll('#crowd .fan')];
+  const arms=(up)=>fans.forEach(f=>f.querySelector('.arms').setAttribute('d', up?'M-7 -13 L-12 -33 M7 -13 L12 -33':'M-7 -13 L-12 -3 M7 -13 L12 -3'));
+  arms(true);
+  if(reduce){ setTimeout(()=>arms(false),1500); return; }
+  tween(1800,t=>{
+    for(const f of fans){ const h=Math.abs(Math.sin((t*6+ +f.dataset.ph)*Math.PI))*8*(1-t*.4);
+      f.setAttribute('transform', f.dataset.x+` translate(0,${-h})`); }
+    if(t>=1){ arms(false); fans.forEach(f=>f.setAttribute('transform',f.dataset.x)); }
+  });
+}
+
+/* ---------- VOICE: her recorded lines (audio/PRE_NN.mp3) + on-screen captions ---------- */
+const LINES={"1": "Welcome to the S N two court! Let's shoot some reactions.", "2": "Game time! Pick a target, pick a ball, and shoot.", "3": "Welcome back to the court! The hoop is waiting.", "4": "Next shot! Look at the three substrates first.", "5": "New shot. Which carbon has an open back side?", "6": "Pick your target, then pick your ball.", "7": "Check the carbon, the leaving group, and the nucleophile.", "8": "First, pick a target. Choose a substrate.", "9": "Swish! Backside attack!", "10": "Nothing but net!", "11": "In from the back. One step, all at once.", "12": "Clean basket! Great choice!", "13": "First try! You read that substrate perfectly.", "14": "Clean basket! That is how S N two works.", "15": "Basket! Every miss teaches you something.", "16": "You got it! Next time, go for a clean basket.", "17": "Three clean baskets in a row! You are on fire!", "18": "Five in a row! Nobody can stop you!", "19": "Look! The transition state. One bond forming, one bond breaking.", "20": "Watch the umbrella flip! S became R.", "21": "Inversion! The groups flipped to the other side.", "22": "Oh! Missed.", "23": "Not this time. Let's see why.", "24": "Close! Check your pair again.", "25": "Too weak! A neutral molecule is a weak nucleophile. S N two needs a strong one.", "26": "Blocked! A tertiary carbon is too crowded. No backside attack.", "27": "It won't leave! O H is a poor leaving group.", "28": "That ball is a bulky base. It grabbed a beta hydrogen. That is E two.", "29": "On a secondary carbon, a strong base does elimination. E two wins.", "30": "Here is a hint. Find the open carbon first: methyl, primary, or secondary.", "31": "Here is a hint. Pick a strong nucleophile that is not a strong base.", "32": "Court passed! You are ready for the S N one field.", "33": "Eight clean baskets! A perfect game!", "34": "Good practice! Play again, and go for six clean baskets.", "35": "So close! Try again. Read the substrates first."};
+const voice={q:[], cur:null, busy:false};
+function voiceOn(){ return $('optSound').checked; }
+function pick(x){ return Array.isArray(x)? x[Math.floor(Math.random()*x.length)] : x; }
+/* say(a, b, ...) queues lines; each item is a line number or an array to pick one from. Returns a promise for the end. */
+function say(...items){
+  const ps=items.map(it=>new Promise(res=>voice.q.push({n:pick(it),res})));
+  if(!voice.busy) playNext();
+  return Promise.all(ps);
+}
+function playNext(){
+  const it=voice.q.shift();
+  if(!it){ voice.busy=false; return; }
+  voice.busy=true;
+  $('voiceCap').innerHTML=`<span aria-hidden="true">&#128266;</span> <b>Coach:</b> “${LINES[it.n]}”`;
+  if(!voiceOn()){ it.res(); playNext(); return; }
+  const a=new Audio(`audio/sn2_${String(it.n).padStart(2,'0')}.mp3`);
+  voice.cur=a;
+  const done=()=>{ if(voice.cur!==a) return; voice.cur=null; it.res(); playNext(); };
+  a.onended=done; a.onerror=done;
+  a.play().catch(done);
+}
+function hush(){
+  if(voice.cur){ const a=voice.cur; voice.cur=null; a.pause(); }
+  const q=voice.q; voice.q=[]; voice.busy=false; q.forEach(it=>it.res());
+}
+let streak=0;
+
+/* ---------- SUBSTRATES ---------- */
+/* ligs: [label, angle (0 = right, 90 = up), bond: p plain, w wedge, h dash]; the leaving group points right */
+const SUBS={
+ MeI:{name:'iodomethane', deg:'methyl', lg:'I', ligs:[['H',110,'p'],['H',200,'w'],['H',250,'h']]},
+ tBuCl:{name:'2-chloro-2-methylpropane', deg:'3', lg:'Cl', ligs:[['CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ tBuI:{name:'2-iodo-2-methylpropane', deg:'3', lg:'I', ligs:[['CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ tamCl:{name:'2-chloro-2-methylbutane', deg:'3', lg:'Cl', ligs:[['CH2CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ tamI:{name:'2-iodo-2-methylbutane', deg:'3', lg:'I', ligs:[['CH2CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ sBuCl:{name:'(<i>S</i>)-2-chlorobutane', plain:'(S)-2-chlorobutane', deg:'2', lg:'Cl', chiral:true, ligs:[['CH2CH3',110,'p'],['CH3',200,'w'],['H',250,'h']]},
+ sBuI:{name:'(<i>S</i>)-2-iodobutane', plain:'(S)-2-iodobutane', deg:'2', lg:'I', chiral:true, ligs:[['CH2CH3',110,'p'],['CH3',200,'w'],['H',250,'h']]},
+ pent2Cl:{name:'(<i>S</i>)-2-chloropentane', plain:'(S)-2-chloropentane', deg:'2', lg:'Cl', chiral:true, ligs:[['CH2CH2CH3',110,'p'],['CH3',200,'w'],['H',250,'h']]},
+ MeBr:{name:'bromomethane', deg:'methyl', lg:'Br', ligs:[['H',110,'p'],['H',200,'w'],['H',250,'h']]},
+ EtI:{name:'iodoethane', deg:'1', lg:'I', ligs:[['CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ EtBr:{name:'bromoethane', deg:'1', lg:'Br', ligs:[['CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ PrBr:{name:'1-bromopropane', deg:'1', lg:'Br', ligs:[['CH2CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ BuCl:{name:'1-chlorobutane', deg:'1', lg:'Cl', ligs:[['CH2CH2CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ sBuBr:{name:'(<i>S</i>)-2-bromobutane', plain:'(S)-2-bromobutane', deg:'2', lg:'Br', chiral:true, ligs:[['CH2CH3',110,'p'],['CH3',200,'w'],['H',250,'h']]},
+ pentBr:{name:'(<i>S</i>)-2-bromopentane', plain:'(S)-2-bromopentane', deg:'2', lg:'Br', chiral:true, ligs:[['CH2CH2CH3',110,'p'],['CH3',200,'w'],['H',250,'h']]},
+ tBuBr:{name:'2-bromo-2-methylpropane', deg:'3', lg:'Br', ligs:[['CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ tamBr:{name:'2-bromo-2-methylbutane', deg:'3', lg:'Br', ligs:[['CH2CH3',110,'p'],['CH3',200,'w'],['CH3',250,'h']]},
+ EtOH:{name:'ethanol', deg:'1', lg:'OH', poor:true, ligs:[['CH3',110,'p'],['H',200,'w'],['H',250,'h']]},
+ BuOH:{name:'1-butanol', deg:'1', lg:'OH', poor:true, ligs:[['CH2CH2CH3',110,'p'],['H',200,'w'],['H',250,'h']]}
+};
+/* ---------- REAGENTS ---------- */
+/* type: nwb = strong nucleophile, weak base; nsb = strong nucleophile and strong base; bulky = bulky strong base; weak = neutral, weak nucleophile */
+const REAG={
+ NaOH:{f:'NaOH', sp:'sodium hydroxide', bt:'HO⁻', nu:'OH', ion:'HO<sup>−</sup>', type:'nsb'},
+ NaCN:{f:'NaCN', sp:'sodium cyanide', bt:'CN⁻', nu:'CN', ion:'CN<sup>−</sup>', type:'nwb'},
+ NaN3:{f:'NaN<sub>3</sub>', sp:'sodium azide', bt:'N3⁻', nu:'N3', ion:'N<sub>3</sub><sup>−</sup> (azide)', type:'nwb'},
+ NaI:{f:'NaI', sp:'sodium iodide', bt:'I⁻', nu:'I', ion:'I<sup>−</sup>', type:'nwb'},
+ NaSMe:{f:'NaSCH<sub>3</sub>', sp:'sodium methanethiolate', bt:'CH3S⁻', nu:'SCH3', ion:'CH<sub>3</sub>S<sup>−</sup>', type:'nwb'},
+ NaOEt:{f:'NaOCH<sub>2</sub>CH<sub>3</sub>', sp:'sodium ethoxide', bt:'EtO⁻', nu:'OCH2CH3', ion:'CH<sub>3</sub>CH<sub>2</sub>O<sup>−</sup> (ethoxide)', type:'nsb'},
+ NaOMe:{f:'NaOCH<sub>3</sub>', sp:'sodium methoxide', bt:'MeO⁻', nu:'OCH3', ion:'CH<sub>3</sub>O<sup>−</sup> (methoxide)', type:'nsb'},
+ tBuOK:{f:'<i>t</i>-BuOK', sp:'potassium tert-butoxide', bt:'tBuO⁻', ion:'<i>t</i>-BuO<sup>−</sup>', type:'bulky'},
+ H2O:{f:'H<sub>2</sub>O', sp:'water', bt:'H2O', ion:'water', type:'weak'},
+ MeOH:{f:'CH<sub>3</sub>OH', sp:'methanol', bt:'MeOH', ion:'methanol', type:'weak'},
+ EtOHr:{f:'CH<sub>3</sub>CH<sub>2</sub>OH', sp:'ethanol', bt:'EtOH', ion:'ethanol', type:'weak'},
+ MeSH:{f:'CH<sub>3</sub>SH', sp:'methanethiol', bt:'CH3SH', ion:'CH<sub>3</sub>SH', type:'weak'}
+};
+/* ---------- PRODUCTS of the pairs that work ---------- */
+const PROD={
+ 'MeI|NaOH':{html:'CH<sub>3</sub>OH (methanol)', plain:'methanol', note:'With three H atoms you cannot see the inversion, but it still happens. I<sup>−</sup> is the best halide leaving group, so this is fast.'},
+ 'sBuCl|NaSMe':{html:'(<i>R</i>)-2-(methylthio)butane', plain:'(R)-2-(methylthio)butane', note:'Inversion: (<i>S</i>) became (<i>R</i>).'},
+ 'pent2Cl|NaI':{html:'(<i>R</i>)-2-iodopentane', plain:'(R)-2-iodopentane', note:'Inversion: (<i>S</i>) became (<i>R</i>). In acetone, the NaCl that forms does not dissolve and falls out, which pushes the reaction forward (the Finkelstein reaction).'},
+ 'MeBr|NaOH':{html:'CH<sub>3</sub>OH (methanol)', plain:'methanol', note:'With three H atoms you cannot see the inversion, but it still happens.'},
+ 'EtI|NaCN':{html:'CH<sub>3</sub>CH<sub>2</sub>CN (propanenitrile)', plain:'propanenitrile', note:'The new C–C bond makes the carbon chain one carbon longer.'},
+ 'sBuBr|NaN3':{html:'(<i>R</i>)-2-azidobutane', plain:'(R)-2-azidobutane', note:'The groups flipped like an umbrella in the wind: (<i>S</i>) became (<i>R</i>). This is <b>inversion of configuration</b>.'},
+ 'sBuBr|NaSMe':{html:'(<i>R</i>)-2-(methylthio)butane', plain:'(R)-2-(methylthio)butane', note:'Inversion: (<i>S</i>) became (<i>R</i>).'},
+ 'PrBr|NaCN':{html:'CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CN (butanenitrile)', plain:'butanenitrile'},
+ 'PrBr|NaOH':{html:'CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH (1-propanol)', plain:'1-propanol', note:'HO<sup>−</sup> is also a strong base, but on a 1° carbon S<sub>N</sub>2 still wins.'},
+ 'PrBr|NaI':{html:'CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>I (1-iodopropane)', plain:'1-iodopropane'},
+ 'PrBr|NaSMe':{html:'CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>SCH<sub>3</sub> (methyl propyl sulfide)', plain:'methyl propyl sulfide'},
+ 'BuCl|NaCN':{html:'CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>CN (pentanenitrile)', plain:'pentanenitrile'},
+ 'BuCl|NaI':{html:'CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>I (1-iodobutane)', plain:'1-iodobutane'},
+ 'pentBr|NaI':{html:'(<i>R</i>)-2-iodopentane', plain:'(R)-2-iodopentane', note:'Inversion again: (<i>S</i>) became (<i>R</i>). In acetone, NaBr does not dissolve and falls out, which pushes the reaction forward.'},
+ 'EtBr|NaOEt':{html:'CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>3</sub> (diethyl ether)', plain:'diethyl ether', note:'The same ethoxide gives E2 on a 2° carbon. On this 1° carbon, S<sub>N</sub>2 wins and makes an ether (the Williamson ether synthesis).'}
+};
+/* ---------- SHOTS ---------- */
+const ROUNDS=[
+ {solvent:'acetone (polar aprotic)', subs:['MeI','tBuCl','EtOH'], balls:['NaOH','H2O','MeOH']},
+ {solvent:'DMSO (polar aprotic)', subs:['EtI','tBuBr','EtOH'], balls:['NaCN','tBuOK','H2O']},
+ {solvent:'DMSO (polar aprotic)', subs:['sBuBr','tBuI','BuOH'], balls:['NaN3','NaOEt','tBuOK','H2O']},
+ {solvent:'DMSO (polar aprotic)', subs:['tBuCl','PrBr','EtOH'], balls:['NaCN','NaOH','NaI']},
+ {solvent:'DMF (polar aprotic)', subs:['PrBr','tamCl','sBuCl'], balls:['NaSMe','MeSH','tBuOK']},
+ {solvent:'DMSO (polar aprotic)', subs:['EtOH','tamI','BuCl'], balls:['NaCN','NaI','H2O']},
+ {solvent:'acetone (polar aprotic)', subs:['pent2Cl','tamBr','BuOH'], balls:['NaI','NaOMe','MeOH']},
+ {solvent:'DMSO (polar aprotic)', subs:['EtBr','sBuI','tBuCl'], balls:['NaOEt','EtOHr','tBuOK']}
+];
+const LG_WORD={I:'an excellent leaving group (the best of the halides)',Br:'a good leaving group',Cl:'a good leaving group (a little slower than Br<sup>−</sup>)'};
+const DEG_WORD={methyl:'a methyl carbon','1':'primary (1°)','2':'secondary (2°)','3':'tertiary (3°)'};
+
+/* ---------- the rules: what does this pair do? ---------- */
+function judge(s,r){
+  if(r.type==='weak') return {k:'weak', why:`${r.f} is neutral, so it is a <b>weak nucleophile</b>. S<sub>N</sub>2 needs a strong one, usually with a negative charge.`};
+  if(s.poor) return {k:'badlg', why:`In ${s.name} the leaving group would be HO<sup>−</sup>, a <b>strong base</b>. Strong bases are <b>poor leaving groups</b>, so the C–O bond does not break.`};
+  if(s.deg==='3') return {k:'blocked', why:`In ${s.name} the ${s.lg} is on a <b>tertiary (3°)</b> carbon. Three carbon groups block the back side, so no nucleophile can get in. No S<sub>N</sub>2.`};
+  if(r.type==='bulky'&&s.deg!=='methyl') return {k:'base', why:`${r.f} is a <b>bulky strong base</b>. It is too big to reach the carbon, so it grabs a β-H instead: E2, which makes an alkene.`};
+  if(s.deg==='2'&&r.type==='nsb') return {k:'base', why:`${r.ion} is a strong nucleophile but also a <b>strong base</b>. On a secondary (2°) carbon a strong base mostly removes a β-H, so E2 wins.`};
+  const why = `${r.ion} is a strong nucleophile${r.type==='nwb'?' and a weak base':', and also a strong base. On an open 1° or methyl carbon, S<sub>N</sub>2 still wins over E2'}. The carbon is ${DEG_WORD[s.deg]}, so its back side is ${s.deg==='2'?'open enough':'open'}, and ${s.lg}<sup>−</sup> is ${LG_WORD[s.lg]}.`;
+  return {k:'ok', why};
+}
+
+/* condensed formulas written toward the left of the carbon */
+const REV={CH3:'H3C',OH:'HO',CN:'NC',SCH3:'CH3S',OCH2CH3:'CH3CH2O',OCH3:'CH3O',CH2CH3:'CH3CH2',CH2CH2CH3:'CH3CH2CH2',N3:'N3'};
+const BOND_WORD={p:'in the plane of the page',w:'on a wedge (toward you)',h:'on a dashed bond (away from you)'};
+const SPOKEN={H:'H',CH3:'a methyl group',CH2CH3:'an ethyl group',CH2CH2CH3:'a propyl group'};
+
+/* ---------- drawing ---------- */
+const $=id=>document.getElementById(id);
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function addLabel(parent,x,y,s,cls){
+  const t=el('text',{x,y,'text-anchor':'middle','dominant-baseline':'central',class:cls},parent);
+  let sub=false, cur=null;
+  for(const c of s){
+    const d=/\d/.test(c);
+    if(!cur||d!==sub){ const attrs={}; if(cur&&d!==sub) attrs.dy=d?5:-5; if(d) attrs['font-size']='12'; cur=el('tspan',attrs,t); sub=d; }
+    cur.textContent+=c;
+  }
+  return t;
+}
+function estW(s){let w=0;for(const c of s)w+=/\d/.test(c)?7:(/[()⁺⁻]/.test(c)?6:11);return w;}
+function bond(g,ux,uy,len,kind,cls){
+  const x0=ux*11,y0=uy*11,x1=ux*len,y1=uy*len;
+  if(kind==='w'){ const nx=-uy*4,ny=ux*4; el('polygon',{points:`${x0},${y0} ${x1+nx},${y1+ny} ${x1-nx},${y1-ny}`,fill:'#1b1b1b'},g); }
+  else if(kind==='h'){ for(let i=1;i<=6;i++){const t=i/6,px=x0+(x1-x0)*t,py=y0+(y1-y0)*t,h=.6+3.6*t;
+      el('line',{x1:px-uy*h,y1:py+ux*h,x2:px+uy*h,y2:py-ux*h,class:'bnd','stroke-width':1.8},g);} }
+  else{ const ln=el('line',{x1:x0,y1:y0,x2:x1,y2:y1,class:'bnd'+(cls?' '+cls:'')},g); if(kind==='d') ln.setAttribute('stroke-dasharray','5 5'); }
+}
+function labelAt(g,ux,uy,len,t,cls){
+  const s=ux<-.4?(REV[t]||t):t;
+  const off=8+Math.abs(ux)*estW(s)/2+Math.abs(uy)*9;
+  addLabel(g,ux*(len+off),uy*(len+off),s,cls);
+}
+const TS_ANG={110:90,200:240,250:300}, PROD_ANG={110:70,200:340,250:290};
+/* st: {t, ligs, lg, lgD, lgBond, lgDash, lgOp, lgIon, nu, nuD, nuDash, card} */
+function drawMol(g,st){
+  g.textContent='';
+  if(st.card!==false) el('rect',{x:-120,y:-78,width:240,height:156,rx:12,class:'card'},g);
+  if(!st.ligs){ addLabel(g,0,-10,'Choose a substrate','cap'); addLabel(g,0,16,'(the target)','cap'); return; }
+  addLabel(g,0,0,'C','atom');
+  const ordered=st.ligs.slice().sort((p,q)=>(p[2]==='w')-(q[2]==='w'));
+  for(const [t,a,b] of ordered){
+    const ts=TS_ANG[a], pr=PROD_ANG[a], k=st.t||0;
+    const ang = k<.5 ? a+(ts-a)*k*2 : ts+(pr-ts)*(k-.5)*2;
+    const r=ang*Math.PI/180, vx=Math.cos(r), vy=-Math.sin(r);
+    bond(g,vx,vy,L,b); labelAt(g,vx,vy,L,t,'atom');
+  }
+  if(st.lg&&st.lgOp>0){
+    const gg=el('g',{opacity:st.lgOp},g), d=st.lgD||L;
+    if(st.lgBond!==false) bond(gg,1,0,d,st.lgDash?'d':'p','lg');
+    labelAt(gg,1,0,d,st.lg+(st.lgIon?'⁻':''),'lgT');
+  }
+  if(st.nu){ bond(g,-1,0,st.nuD||L,st.nuDash?'d':'p','nu'); labelAt(g,-1,0,st.nuD||L,st.nu,'nuT'); }
+}
+
+/* ---------- animation ---------- */
+let reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function tween(ms,fn,e){
+  return new Promise(res=>{
+    if(reduce){fn(1);res();return;}
+    const t0=performance.now();
+    function step(now){const t=Math.min(1,(now-t0)/ms);fn(e?e(t):t);if(t<1)requestAnimationFrame(step);else res();}
+    requestAnimationFrame(step);
+  });
+}
+const ballG=$('ball');
+function setBall(x,y,rot){ballG.setAttribute('transform',`translate(${x},${y}) rotate(${rot||0})`);}
+function jump(){ const p=$('pBody'); return tween(420,t=>p.setAttribute('transform',`translate(0,${-16*Math.sin(Math.PI*t)})`)); }
+function resetBall(){ $('ballLab').textContent=''; setBall(HAND.x,HAND.y); ballG.setAttribute('opacity',1); }
+function fly(p0,c,p2,ms){
+  if(p0===HAND) jump();
+  ballG.setAttribute('opacity',1);
+  return tween(ms,t=>{const u=1-t; setBall(u*u*p0.x+2*u*t*c.x+t*t*p2.x, u*u*p0.y+2*u*t*c.y+t*t*p2.y, t*400);});
+}
+function pop(txt,good){
+  const p=$('pop'); p.textContent=txt; p.setAttribute('class','pop'+(good?' good':'')); p.setAttribute('opacity',1);
+  setTimeout(()=>tween(500,t=>p.setAttribute('opacity',1-t)),reduce?2500:1300);
+}
+function plainText(html){const d=document.createElement('div');d.innerHTML=html;return d.textContent;}
+
+/* ---------- game state ---------- */
+let idx=0, misses=0, clean=0, busy=false, results=[], sel=null, tried=new Set();
+const molG=$('molG'), molWrap=$('molWrap');
+function subOf(id){ const s=SUBS[id]; return {...s, id, plain:s.plain||s.name}; }
+function describeSub(s){
+  const parts=s.ligs.map(([t,a,b])=>`${SPOKEN[t]||t} ${BOND_WORD[b]}`);
+  return `${s.plain}: a central carbon with ${s.lg} on the right side, pointing toward the backboard; ${parts.join('; ')}.`;
+}
+function renderDots(){
+  const d=$('dots'); d.textContent='';
+  ROUNDS.forEach((_,i)=>{const s=document.createElement('span');s.className='dot';
+    if(results[i]===true){s.classList.add('clean');s.textContent='✓';}
+    else if(results[i]===false){s.classList.add('miss');s.textContent='•';}
+    if(i===idx&&results[i]===undefined)s.classList.add('now');
+    d.appendChild(s);});
+  $('scoreTxt').textContent=`Clean baskets: ${clean} of ${ROUNDS.length}`;
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function feedback(cls,html){ const fb=$('fb'); fb.className='feedback'+(cls?' '+cls:''); fb.innerHTML=html; }
+
+function loadRound(){
+  const R=ROUNDS[idx]; misses=0; busy=false; sel=null; tried=new Set();
+  $('shotH').textContent=`Shot ${idx+1} of ${ROUNDS.length}`;
+  $('subName').textContent='not chosen yet'; $('solvName').textContent=R.solvent;
+  molWrap.setAttribute('transform',`translate(${MX},${MY})`); molWrap.setAttribute('opacity',1);
+  drawMol(molG,{});
+  $('courtDesc').textContent='The hoop is empty. Choose a substrate first.';
+  resetBall();
+  /* substrate cards */
+  const sb=$('subs'); sb.textContent='';
+  for(const id of shuffle(R.subs)){
+    const s=subOf(id);
+    const b=document.createElement('button'); b.type='button'; b.className='subcard'; b.setAttribute('aria-pressed','false');
+    b.dataset.id=id; b.setAttribute('aria-label',`Substrate: ${plainText(s.name)}`);
+    const svg=document.createElementNS(SVGNS,'svg'); svg.setAttribute('viewBox','-90 -90 176 172'); svg.setAttribute('aria-hidden','true');
+    drawMol(el('g',{},svg),{t:0,ligs:s.ligs,lg:s.lg,lgOp:1,card:false});
+    b.appendChild(svg);
+    const cap=document.createElement('span'); cap.className='subname'; cap.innerHTML=`<span class="selmark">✓ </span>${s.name}`; b.appendChild(cap);
+    b.addEventListener('click',()=>pickSub(id));
+    sb.appendChild(b);
+  }
+  /* balls */
+  const box=$('balls'); box.textContent='';
+  for(const id of shuffle(R.balls)){
+    const r=REAG[id];
+    const btn=document.createElement('button'); btn.className='ball'; btn.type='button'; btn.dataset.id=id;
+    btn.setAttribute('aria-label',`Shoot ${r.sp}, ${plainText(r.f)}`);
+    btn.innerHTML=`<span class="orb" aria-hidden="true"><span${plainText(r.f).replace(/ in .*/,"").length>6?' class="long"':''}>${r.f}</span></span><span class="lab" aria-hidden="true">${r.sp}</span>`;
+    btn.addEventListener('click',()=>choose(id,btn));
+    box.appendChild(btn);
+  }
+  feedback('',`Shot ${idx+1}: solvent is ${R.solvent}. <b>Step 1:</b> choose a substrate. <b>Step 2:</b> choose a ball. Find a pair that gives S<sub>N</sub>2.`);
+  $('prodBox').classList.add('hidden');
+  renderDots();
+}
+function pickSub(id){
+  if(busy) return;
+  sel=id; const s=subOf(id);
+  for(const b of $('subs').querySelectorAll('.subcard')) b.setAttribute('aria-pressed', b.dataset.id===id?'true':'false');
+  $('subName').innerHTML=s.name;
+  drawMol(molG,{t:0,ligs:s.ligs,lg:s.lg,lgOp:1});
+  $('courtDesc').textContent='On the hoop: '+describeSub(s);
+}
+function lockAll(){ for(const b of document.querySelectorAll('#subs button, #balls button')) b.disabled=true; }
+
+async function choose(rid,btn){
+  if(busy) return;
+  if(!sel){ feedback('bad','<span class="tag">First choose a substrate.</span> Click one of the molecules above the balls.'); hush(); say(8); return; }
+  const s=subOf(sel), r=REAG[rid], res=judge(s,r), key=sel+'|'+rid;
+  busy=true;
+  $('court').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  if(!reduce) await new Promise(q=>setTimeout(q,450));
+  const bl=$('ballLab'); bl.textContent='';
+  el('rect',{x:-21,y:-10,width:42,height:20,rx:5,fill:'#fff',opacity:.85},bl);
+  addLabel(bl,0,0,r.bt,'atom').style.fontSize='12px';
+  if(res.k==='ok'){
+    if(results[idx]===undefined){results[idx]=(misses===0); if(misses===0)clean++;}
+    lockAll(); renderDots();
+    await scoreAnim(s,r);
+    const cleanShot=results[idx]===true; streak=cleanShot?streak+1:0;
+    say(s.chiral?[20,21]:[9,10,11], cleanShot?(streak===5?18:streak===3?17:[12,13,14]):[15,16]);
+    showResult(s,r,res);
+  }else{
+    const again=tried.has(key); tried.add(key);
+    if(!again){ misses++; if(results[idx]===undefined){results[idx]=false; renderDots();} }
+    hush(); say([22,23,24]);
+    await missAnim(res.k);
+    say(res.k==='weak'?25:res.k==='blocked'?26:res.k==='badlg'?27:(r.type==='bulky'?28:29));
+    if(misses>=2&&!again) say(misses%2?31:30);
+    feedback('bad',`<span class="tag">✗ Miss${again?' (you tried this pair before)':''}.</span> <b>${s.name} + ${r.f}:</b> ${res.why}`+
+      (misses>=2?'<div class="hint"><b>Hint:</b> Check the substrates first. Which carbon is open (methyl, 1° or 2°) and has a good leaving group? Then pick a strong nucleophile that will not act as a base.</div>':''));
+    busy=false;
+  }
+}
+
+async function scoreAnim(s,r){
+  await fly(HAND,{x:360,y:-20},{x:MX-1.7*L-6,y:MY},900);
+  ballG.setAttribute('opacity',0);
+  const st={t:0,ligs:s.ligs,lg:s.lg,lgD:L,lgBond:true,lgDash:false,lgOp:1,nu:r.nu,nuD:1.7*L,nuDash:true};
+  drawMol(molG,st);
+  const cap=$('tsCap');
+  const frame=t=>{st.t=t; st.nuD=L*(1.7-.7*t); st.lgD=L*(1+.7*t);
+    st.nuDash=t<.62; st.lgDash=t>.38; cap.setAttribute('opacity',(t>.3&&t<.7)?1:0); drawMol(molG,st);};
+  await tween(650,t=>frame(t*.5),ease);
+  await Promise.all([reduce?null:new Promise(q=>setTimeout(q,900)), !window.__tsSaid ? (window.__tsSaid=true, say(19)) : null]);
+  await tween(650,t=>frame(.5+t*.5),ease);
+  cap.setAttribute('opacity',0);
+  st.lgBond=false; st.lgIon=true;
+  await tween(650,t=>{st.lgD=L*(1.7+2.6*t); st.lgOp=1-t; drawMol(molG,st);});
+  st.lgOp=0; drawMol(molG,st);
+  pop('Swish!',true); cheer();
+  await tween(900,t=>{molWrap.setAttribute('transform',`translate(${MX},${MY+175*t*t})`); molWrap.setAttribute('opacity',t>.8?1-(t-.8)*2.5:1);});
+}
+async function missAnim(k){
+  if(k==='weak'){
+    await fly(HAND,{x:280,y:60},{x:430,y:388},800);
+    await fly({x:430,y:388},{x:470,y:330},{x:510,y:388},450);
+    pop('Too weak! Short.');
+  }else if(k==='base'){
+    await fly(HAND,{x:380,y:-10},{x:588,y:252},850);
+    await fly({x:588,y:252},{x:540,y:150},{x:470,y:388},650);
+    pop('Grabbed a β-H: E2!');
+  }else{
+    const hit={x:MX-1.6*L-14,y:MY};
+    await fly(HAND,{x:360,y:-20},hit,850);
+    await tween(250,t=>molWrap.setAttribute('transform',`translate(${MX+Math.sin(t*Math.PI*4)*4},${MY})`));
+    await fly(hit,{x:470,y:60},{x:430,y:388},700);
+    pop(k==='blocked'?'Blocked!':'It won’t leave!');
+  }
+  await tween(300,t=>ballG.setAttribute('opacity',1-t));
+  resetBall();
+}
+
+function showResult(s,r,res){
+  const p=PROD[s.id+'|'+REAG_ID(r)]||{html:'(product)',plain:'product'};
+  const first = results[idx]===true ? ' Clean basket!' : '';
+  feedback('ok',`<span class="tag">✓ Basket!${first}</span> <b>${s.name} + ${r.f}:</b> ${res.why}`);
+  drawMol($('prodG'),{t:1,ligs:s.ligs,nu:r.nu,nuD:L,card:false});
+  $('prodSvgT').textContent=`Product: ${p.plain}. The new group is on the left, and the other three groups have flipped to point right.`;
+  $('prodTxt').innerHTML=`<b>${p.html} + ${s.lg}<sup>−</sup></b>`;
+  $('prodNote').innerHTML=p.note||'';
+  $('nextBtn').textContent = idx===ROUNDS.length-1 ? 'See my score' : 'Next shot';
+  $('prodBox').classList.remove('hidden');
+  $('nextBtn').focus();
+}
+function REAG_ID(r){ return Object.keys(REAG).find(k=>REAG[k]===r); }
+
+function next(){ hush(); idx++; if(idx>=ROUNDS.length){ finish(); return; } loadRound(); $('shotH').focus(); say([4,5,6,7]); }
+function finish(){
+  $('game').classList.add('hidden'); $('end').classList.remove('hidden');
+  const pass=clean>=PASS;
+  if(pass){ try{ localStorage.setItem('mechArena.pass.SN2','1'); }catch(e){} }
+  $('endTxt').innerHTML=`You made <b>${clean} of ${ROUNDS.length}</b> clean baskets. ` +
+    (pass?`<b>You passed the S<sub>N</sub>2 Court!</b> Next: <a href="sn1-soccer.html">the S<sub>N</sub>1 Field</a>.`
+         :`You need ${PASS} clean baskets to pass. Open the S<sub>N</sub>2 checklist and try again.`);
+  $('endH').focus();
+  say(clean===ROUNDS.length?33:pass?32:[34,35]);
+}
+function start(){
+  idx=0; clean=0; results=[];
+  $('intro').classList.add('hidden'); $('end').classList.add('hidden'); $('game').classList.remove('hidden');
+  hush(); streak=0; window.__tsSaid=false; $('voiceCap').textContent='';
+  loadRound(); $('shotH').focus(); say([1,2,3]);
+}
+$('optSound').addEventListener('change',()=>{ if(!voiceOn()) hush(); });
+buildCrowd([[86,16,790,30],[140,30,790,30],[194,16,790,30]]);
+$('optMotion').checked=reduce;
+$('optMotion').addEventListener('change',e=>{reduce=e.target.checked;});
+$('startBtn').addEventListener('click',start);
+$('againBtn').addEventListener('click',start);
+$('nextBtn').addEventListener('click',next);
+/* test hook for local checks */
+window.__T={get idx(){return idx}, set idx(v){idx=v}, loadRound, ROUNDS, SUBS, REAG, PROD, judge, subOf, get clean(){return clean}, setReduce(v){reduce=v}};
+
+/* ---------- REPLAY: the Tournament opens this page with ?replay=substrate|reagent ---------- */
+(function(){
+  const q=new URLSearchParams(location.search), p=q.get('replay'); if(!p) return;
+  const [sid,rid]=p.split('|'); if(!SUBS[sid]||!REAG[rid]) return;
+  document.documentElement.classList.add('replay');
+  const st=document.createElement('style');
+  st.textContent='html.replay h1,html.replay .sub,html.replay .topopts,html.replay .scorebar,html.replay #intro,html.replay #game>details,html.replay #nextBtn,html.replay .pick>h3,html.replay #subs,html.replay #balls,html.replay .noshot,html.replay .target{display:none!important} html.replay main{padding:4px}';
+  document.head.appendChild(st);
+  say=function(){};   /* no announcer in a replay */
+  if(q.get('mute')) $('optSound').checked=false;
+  if(q.get('reduce')){ reduce=true; $('optMotion').checked=true; }
+  start(); if(document.activeElement) document.activeElement.blur();
+  ROUNDS.splice(0,ROUNDS.length,{subs:[sid],balls:[rid]}); idx=0; loadRound();
+  setTimeout(()=>{ const s=document.querySelector('.subcard[data-id="'+sid+'"]'), b=document.querySelector('#balls .ball[data-id="'+rid+'"]'); if(s&&b){ s.click(); b.click(); } },800);
+})();
+</script>
+</body>
+</html>

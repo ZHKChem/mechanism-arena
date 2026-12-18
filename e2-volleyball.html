@@ -105,11 +105,50 @@
   .subcard[aria-pressed="true"] .selmark{display:inline}
   @media (max-width:560px){ .subs{gap:8px} .subcard{width:calc(50% - 4px);padding:4px 2px 6px} .subcard svg{width:100%;height:auto} }
   @media (max-width:560px){ .zoomMol{display:block;width:240px;margin:8px auto 0} .orb{width:72px;height:72px;font-size:.95rem} .ball{min-width:80px} body{font-size:16px} }
+
+  /* ---- fit the whole game on one screen (fit_screen.py) ---- */
+  .pick #prodBox{margin:8px 0 0;padding:8px 12px}
+  .pick #prodBox h2{font-size:1.1rem;margin:0 0 4px}
+  .pick .product{gap:10px;flex-wrap:nowrap;align-items:flex-start}
+  .pick .product svg{width:200px;flex:0 0 200px}
+  .pick .product p{margin:0 0 4px;font-size:.93rem;line-height:1.3}
+  .pick #prodBox > p{margin:6px 0 0}
+  .pick:has(#prodBox:not(.hidden)) #subsH,.pick:has(#prodBox:not(.hidden)) #subs,
+  .pick:has(#prodBox:not(.hidden)) #ballsH,.pick:has(#prodBox:not(.hidden)) #balls{display:none}
+  .pick details.chk{margin-top:8px;background:#fff;border:1px solid #8fbcbc;border-radius:10px;padding:2px 10px}
+  .pick details.chk .rules{margin:2px 0 6px;padding-left:1.2em;font-size:.88rem;line-height:1.3}
+  @media (max-width:420px){ .pick .product{flex-wrap:wrap} .pick .product svg{width:100%;flex:1 1 100%} }
+  @media (min-width:1100px){
+    body.fit main{padding:6px 14px}
+    body.fit .backnav,body.fit h1,body.fit .sub,body.fit .topopts{display:inline-flex;vertical-align:middle;margin:0 18px 4px 0}
+    body.fit h1{font-size:1.3rem}
+    body.fit .topopts{gap:14px}
+    body.fit #game.panel{margin:6px 0;padding:8px 14px}
+    body.fit .stage svg.court,body.fit .stage svg.field{width:min(100%, calc((100vh - 165px) * 1.818))}
+    body.fit .voicecap{margin-top:4px;padding:4px 10px}
+    body.fit .target{margin:0 0 2px}
+    body.fit .pick h3{margin:2px 0 3px}
+    body.fit .scorebar h2{margin:0}
+  }
+  .orb span.long{font-size:.66rem;padding:1px 2px}
+  @media (max-width:560px){ .orb span{font-size:.85rem;padding:1px 3px} .orb span.long,.orb span.xlong{font-size:.62rem} }
+  @media (min-width:1100px) and (max-height:760px){
+    body.fit .stage .subcard svg{width:128px} body.fit .stage .subcard{flex-basis:140px;width:140px}
+    body.fit .orb{width:68px;height:68px} body.fit .orb span{font-size:.8rem;padding:1px 3px} body.fit .orb span.long,body.fit .orb span.xlong{font-size:.64rem;padding:1px 2px} body.fit .balls{margin:4px 0 2px}
+    body.fit .feedback{padding:6px 12px;margin-top:4px;min-height:2.6em}
+  }
+
+  .stageL details.chk{margin-top:6px;background:#fff;border:1px solid #8fbcbc;border-radius:10px;padding:2px 10px}
+  .stageL details.chk .rules{margin:2px 0 6px;padding-left:1.2em;font-size:.88rem;line-height:1.3}
+  @media (min-width:700px){ .stageL details.chk .rules{columns:2;column-gap:28px} .stageL details.chk .rules li{break-inside:avoid} }
+  @media (min-width:1100px){
+    body.fit .stageL:has(details.chk[open]) svg.court,body.fit .stageL:has(details.chk[open]) svg.field{width:min(100%, calc((100vh - 290px) * 1.818))}
+  }
   .backnav{margin:0 0 6px;font-size:.95rem} .backnav a{color:var(--teal-d);font-weight:600}
   html.replay .backnav{display:none}
 </style>
 </head>
-<body>
+<body class="fit">
 <main>
   <nav class="backnav" aria-label="Mechanism Arena levels"><a href="index.html"><span aria-hidden="true">← </span>All Mechanism Arena levels</a></nav>
   <h1>Mechanism Arena: E2 Court</h1>
@@ -232,6 +271,16 @@
     </svg>
 
     <p id="voiceCap" class="voicecap" aria-hidden="true"></p>
+    <details class="chk"><!--chk-left-->
+    <summary>Show the E2 checklist</summary>
+    <ul class="rules">
+    <li><b>Strong base</b> with a negative charge.</li>
+    <li>A <b>β-H</b>, <b>anti</b> to the leaving group.</li>
+    <li><b>Good leaving group</b> (I<sup>−</sup>, Br<sup>−</sup>, Cl<sup>−</sup>), not HO<sup>−</sup>.</li>
+    <li><b>1° substrate:</b> only a bulky base gives E2.</li>
+    <li>Small base → <b>Zaitsev</b> (more substituted alkene). Bulky base → <b>Hofmann</b> (less substituted).</li>
+    </ul>
+    </details>
     </div>
     <div class="pick">
       <h3 id="subsH">1. Choose a substrate (the target)</h3>
@@ -239,26 +288,16 @@
       <h3 id="ballsH">2. Choose a ball (the base) and spike</h3>
       <div class="balls" id="balls" role="group" aria-labelledby="ballsH"></div>
       <div id="fb" class="feedback" role="status" aria-live="polite"></div>
-    </div>
-    </div>
-    <div id="prodBox" class="panel hidden" aria-labelledby="prodH">
-      <h2 id="prodH">Product</h2>
-      <div class="product">
-        <svg id="prodSvg" viewBox="-130 -85 260 170" role="img" aria-labelledby="prodSvgT"><title id="prodSvgT">Product structure</title><g id="prodG"></g></svg>
-        <div><p id="prodTxt"></p><p id="prodNote"></p></div>
+      <div id="prodBox" class="panel hidden" aria-labelledby="prodH">
+        <h2 id="prodH">Product</h2>
+        <div class="product">
+          <svg id="prodSvg" viewBox="-130 -85 260 170" role="img" aria-labelledby="prodSvgT"><title id="prodSvgT">Product structure</title><g id="prodG"></g></svg>
+          <div><p id="prodTxt"></p><p id="prodNote"></p></div>
+        </div>
+        <p><button class="btn" id="nextBtn">Next point</button></p>
       </div>
-      <p><button class="btn" id="nextBtn">Next point</button></p>
     </div>
-    <details>
-      <summary>Show the E2 checklist</summary>
-      <ul class="rules">
-        <li><b>Strong base</b> with a negative charge.</li>
-        <li>A <b>β-H</b>, <b>anti</b> to the leaving group.</li>
-        <li><b>Good leaving group</b> (I<sup>−</sup>, Br<sup>−</sup>, Cl<sup>−</sup>), not HO<sup>−</sup>.</li>
-        <li><b>1° substrate:</b> only a bulky base gives E2.</li>
-        <li>Small base → <b>Zaitsev</b> (more substituted alkene). Bulky base → <b>Hofmann</b> (less substituted).</li>
-      </ul>
-    </details>
+    </div>
   </section>
 
   <!-- END -->
@@ -629,7 +668,7 @@ async function choose(rid,btn){
   if(!sel){ feedback('bad','<span class="tag">First choose a substrate.</span> Click one of the molecules above the balls.'); hush(); say(8); return; }
   const s=subOf(sel), r=REAG[rid], res=judge(s,r), key=sel+'|'+rid;
   busy=true;
-  $('court').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  $('game').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
   await wait(450);
   setBallLab(r.bt);
   if(res.k==='ok'){

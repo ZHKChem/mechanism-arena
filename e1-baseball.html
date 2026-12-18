@@ -69,6 +69,7 @@
   .card{fill:#fff;stroke:var(--teal);stroke-width:2.5}
   .pop{font-size:26px;font-weight:800;fill:var(--bad);stroke:#fff;stroke-width:5px;paint-order:stroke}
   .pop.good{fill:var(--ok)}
+  .dlt{font-size:15px;font-weight:800}
   .orb span.xlong{font-size:.62rem;padding:1px 2px}
   .hT{font-size:17px;fill:#1b1b1b;font-weight:800}
   .cap{font-size:15px;font-weight:700;fill:var(--teal-d)}
@@ -525,7 +526,7 @@ function bondAt(g,c,ang,len,kind,cls){
   if(kind==='w'){ const nx=-uy*4,ny=ux*4; el('polygon',{points:`${x0},${y0} ${x1+nx},${y1+ny} ${x1-nx},${y1-ny}`,fill:'#1b1b1b'},g); }
   else if(kind==='h'){ for(let i=1;i<=6;i++){const t=i/6,px=x0+(x1-x0)*t,py=y0+(y1-y0)*t,h=.6+3.6*t;
       el('line',{x1:px-uy*h,y1:py+ux*h,x2:px+uy*h,y2:py-ux*h,class:'bnd'+(cls?' '+cls:''),'stroke-width':1.8},g);} }
-  else el('line',{x1:x0,y1:y0,x2:x1,y2:y1,class:'bnd'+(cls?' '+cls:'')},g);
+  else { const ln=el('line',{x1:x0,y1:y0,x2:x1,y2:y1,class:'bnd'+(cls?' '+cls:'')},g); if(kind==='d') ln.setAttribute('stroke-dasharray','5 4'); }
 }
 function labelPos(c,ang,len,t){
   const [ux,uy]=dirOf(ang), s=ux<-.4?(REV[t]||t):t, off=8+Math.abs(ux)*estW(s)/2+Math.abs(uy)*9;
@@ -540,17 +541,29 @@ function drawM(g,M){
   if(M.card!==false) el('rect',{x:-130,y:-85,width:260,height:170,rx:12,class:'card'},g);
   if(!M.ligs){ addLabel(g,0,-10,'Choose a substrate','cap'); addLabel(g,0,16,'(the target)','cap'); return; }
   el('line',{x1:CC[0][0]+11,y1:0,x2:CC[1][0]-11,y2:0,class:'bnd'},g);
-  if(M.dbl>0) el('line',{x1:CC[0][0]+14,y1:7,x2:CC[1][0]-14,y2:7,class:'bnd',opacity:Math.min(1,M.dbl*1.4)},g);
+  if(M.dbl>0){ const pi=el('line',{x1:CC[0][0]+14,y1:7,x2:CC[1][0]-14,y2:7,class:'bnd',opacity:M.piDash?1:Math.min(1,M.dbl*1.4)},g); if(M.piDash) pi.setAttribute('stroke-dasharray','5 4'); }
   addLabel(g,CC[0][0],0,'C','atom'); addLabel(g,CC[1][0],0,'C','atom');
   const order=M.ligs.slice().sort((p,q)=>(p.kind==='w')-(q.kind==='w'));
   for(const l of order){
     const op=l.op??1; if(op<=0) continue;
     const gg=el('g',{opacity:op},g), c=anchorOf(l);
-    if((l.bondOp??1)>0) bondAt(gg,c,l.ang,LB,l.kind,l.bcls);
+    if((l.bondOp??1)>0) bondAt(gg,c,l.ang,l.kind==='d'?(l.d||LB)+2:LB,l.kind,l.bcls);
     const p=labelPos(c,l.ang,l.d||LB,l.lab);
     addLabel(gg,p.x,p.y,p.s,l.cls||(l.lab==='H'?'hT':'atom'));
   }
-  if(M.plus){ if(M.plus[0]>0) charge(g,-52,0,M.plus[0]); if(M.plus[1]>0) charge(g,52,0,M.plus[1]); }
+  if(M.plus&&!M.over){ if(M.plus[0]>0) charge(g,-52,0,M.plus[0]); if(M.plus[1]>0) charge(g,52,0,M.plus[1]); }
+  if(M.over) M.over(g);
+}
+/* transition-state decorations */
+const dl=(g,x,y,txt,cls)=>addLabel(g,x,y,txt,(cls||'atom')+' dlt');
+function baseAt(g,target,name,sign){
+  const c=anchorOf(target), [ux,uy]=dirOf(target.ang), h=labelPos(c,target.ang,LB,'H'), w=estW(name);
+  let o, a, b, d;
+  if(uy>.3){ o=[h.x+8-5.5+w/2,h.y+32]; a=[h.x+2,h.y+9]; b=[h.x+7,h.y+22]; d=[h.x+21,h.y+14]; }
+  else if(Math.abs(ux)>.4){ o=[h.x-8,h.y-31]; a=[h.x-2,h.y-9]; b=[h.x-6,h.y-21]; d=[h.x-8-w/2-12,h.y-31]; }
+  else { o=[h.x+26+w/2,h.y]; a=[h.x+8,h.y]; b=[h.x+21,h.y]; d=[h.x+26+w/2,h.y+19]; }
+  el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'bnd nu','stroke-dasharray':'3 3'},g);
+  addLabel(g,o[0],o[1],name,'nuT'); dl(g,d[0],d[1],'δ'+sign,'nuT');
 }
 function reactM(s){
   return {dbl:0, plus:[0,0], ligs:[
@@ -758,9 +771,18 @@ async function scoreAnim(s,r){
   const v9 = first ? say(9) : null;
   await Promise.all([wait(1200),v9]);
   arrG.textContent='';
+  /* transition state 1 */
+  const lgSign=s.poor?'+':'−', lgName=s.poor?'OH2':s.lg;
+  lg.lab=lgName; lg.kind='d'; lg.d=LB*1.3;
+  M.over=g=>{ const p=labelPos(CC[0],145,lg.d,lg.lab); dl(g,p.x,p.y-20,'δ'+lgSign,'lgT'); dl(g,-55,3,'δ+','atom'); };
+  drawM(molG,M);
+  caption(s.poor?'‡ Transition state 1: δ+ on C and δ+ on OH₂':`‡ Transition state 1: δ+ on C, δ− on ${s.lg}`);
+  $('courtDesc').textContent=`Transition state of step 1: the bond from the carbon to ${s.poor?'the OH2 group':s.lg} is half broken (dashed). The carbon carries a partial positive charge, delta plus, and ${s.poor?'the OH2 group also carries delta plus: the positive charge is shared':s.lg+' carries a partial negative charge, delta minus'}.`;
+  await wait(1800);
+  M.over=null; lg.kind='h';
   const leaving = s.poor ? 'H2O' : s.lg+'⁻';
   lg.lab=leaving; lg.bondOp=0;
-  await tween(1300,t=>{ lg.d=LB*(1+1.6*t); lg.op=1-t; a1.ang=95+25*t; a1.kind=t<.5?'w':'p'; M.plus[0]=t; drawM(molG,M); },ease);
+  await tween(1300,t=>{ lg.d=LB*(1.3+1.3*t); lg.op=1-t; a1.ang=95+25*t; a1.kind=t<.5?'w':'p'; M.plus[0]=t; drawM(molG,M); },ease);
   lg.op=0;
   caption('A flat carbocation. The ball waits.');
   const v10 = first ? say(10) : null;
@@ -793,10 +815,19 @@ async function scoreAnim(s,r){
   arrow(arrG, tail[0], tail[1], (tail[0]+head[0])/2-(uy>0?0:4), uy>0?28:-26, head[0], head[1]);
   await Promise.all([wait(1300),v11]);
   arrG.textContent='';
+  /* transition state 2 */
+  const cat=M.plus[0]>0?0:1, acidB=r.type==='acid', bName=acidB?r.mid.replace('⁻',''):r.bt, bSign=acidB?'−':'+';
+  const tKind=target.kind; target.kind='d'; M.dbl=.45; M.piDash=true; ballG.setAttribute('opacity',0);
+  M.over=g=>{ dl(g,cat?55:-55,3,'δ+','atom'); baseAt(g,target,bName,bSign); };
+  drawM(molG,M);
+  caption(`‡ Transition state 2: δ${bSign} on the base, δ+ on C`);
+  $('courtDesc').textContent=`Transition state of step 2: the base ${bName} is partly bonded to the β-H, the C–H bond is half broken and the C=C is half formed (all dashed). The carbocation carbon still carries a partial positive charge, delta plus, and the base carries ${acidB?'a partial negative charge, delta minus':'a partial positive charge, delta plus'}.`;
+  await wait(1800);
+  M.over=null; M.piDash=false; target.kind=tKind;
   setBallLab(r.type==='acid'?r.bt:r.after);
   const from=remain.ang, fromKind=remain.kind;
   await Promise.all([
-    tween(900,t=>{ target.op=1-t; remain.ang=from+(remainTo-from)*t; remain.kind=t<.5?fromKind:remainKind; M.dbl=t; M.plus=M.plus.map(p=>p>0?1-t:0); drawM(molG,M); },ease),
+    tween(900,t=>{ target.op=1-t; remain.ang=from+(remainTo-from)*t; remain.kind=t<.5?fromKind:remainKind; M.dbl=.45+.55*t; M.plus=M.plus.map(p=>p>0?1-t:0); drawM(molG,M); },ease),
     fly(hp,{x:hp.x+60,y:-60},{x:790,y:40},900)
   ]);
   target.op=0; M.plus=[0,0]; drawM(molG,M); caption('');

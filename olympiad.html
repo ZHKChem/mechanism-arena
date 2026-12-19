@@ -119,7 +119,7 @@
   @media (max-width:420px){ .pick .product{flex-wrap:wrap} .pick .product svg{width:100%;flex:1 1 100%} }
   @media (min-width:1100px){
     body.fit main{padding:6px 14px}
-    body.fit .backnav,body.fit h1,body.fit .sub,body.fit .topopts{display:inline-flex;vertical-align:middle;margin:0 18px 4px 0}
+    body.fit .backnav,body.fit .topopts{display:inline-flex;vertical-align:middle;margin:0 18px 4px 0} body.fit h1,body.fit .sub{display:inline-block;vertical-align:middle;margin:0 18px 4px 0}
     body.fit h1{font-size:1.3rem}
     body.fit .topopts{gap:14px}
     body.fit #game.panel{margin:6px 0;padding:8px 14px}
@@ -509,7 +509,25 @@ const MOL={
   azBu:  ()=>{ const m=chain(5); m.lab[4]='N3'; return m; },
   sBuOH: ()=>{ const m=chain(4); br(m,1,90,'OH'); return m; },
   EtOHp: ()=>{ const m=chain(3); m.lab[2]='OH'; return m; },
-  sBuOMe:()=>{ const m=chain(4); br(m,1,90,'O'); br(m,4,30); return m; }
+  sBuOMe:()=>{ const m=chain(4); br(m,1,90,'O'); br(m,4,30); return m; },
+  /* added 12/18 (more events) */
+  PrSMe: ()=>{ const m=chain(5); m.lab[3]='S'; return m; },
+  BuI:   ()=>{ const m=chain(5); m.lab[4]='I'; return m; },
+  tBuCl: ()=>{ const m=chain(3); br(m,1,150); br(m,1,90,'Cl'); return m; },
+  tamCl: ()=>{ const m=chain(4); br(m,1,150); br(m,1,90,'Cl'); return m; },
+  tamOH: ()=>{ const m=chain(4); br(m,1,150); br(m,1,90,'OH'); return m; },
+  tamOMe:()=>{ const m=chain(4); br(m,1,150); br(m,1,90,'O'); br(m,5,30); return m; },
+  PrOMe: ()=>{ const m=chain(5); m.lab[3]='O'; return m; },
+  EtI:   ()=>{ const m=chain(3); m.lab[2]='I'; return m; },
+  EtOMe: ()=>{ const m=chain(4); m.lab[2]='O'; return m; },
+  sBuI:  ()=>{ const m=chain(4); br(m,1,90,'I'); return m; },
+  pent3Br:()=>{ const m=chain(5); br(m,2,270,'Br'); return m; },
+  pent2e:()=>{ const m=chain(5); dbl(m,1,2,1); return m; },
+  pent3OEt:()=>{ const m=chain(5); br(m,2,270,'O'); br(m,5,330); br(m,6,270); return m; },
+  iPrOEt:()=>{ const m=chain(3); br(m,1,90,'O'); br(m,3,30); br(m,4,90); return m; },
+  but1ene:()=>{ const m=chain(4); dbl(m,0,1,1); return m; },
+  hexBr: ()=>{ const m=chain(6); br(m,2,270,'Br','h'); br(m,2,210); return m; },
+  hexOMe:()=>{ const m=chain(6); br(m,2,270,'O'); br(m,2,210); br(m,6,330); return m; }
 };
 function addLabel(g,x,y,txt){
   const t=el('text',{x:x-6,y,'dominant-baseline':'central',class:'atom'},g); let sub=false;
@@ -554,9 +572,14 @@ const SUBNAME={PrBr:'1-bromopropane', EtBr:'bromoethane', tBuBr:'2-bromo-2-methy
   ether:'ethoxyethane', propene:'propene', tme:'2,3-dimethyl-2-butene', azide:'(R)-2-azidobutane, with N3 on a wedge',
   iPrI:'2-iodopropane', ethene:'ethene', sBuOEt:'2-ethoxybutane', tBuOEt:'2-ethoxy-2-methylpropane', tBuOMe:'2-methoxy-2-methylpropane',
   PrOtBu:'1-tert-butoxypropane', tamOEt:'2-ethoxy-2-methylbutane', PrOEt:'1-ethoxypropane', iPrOH:'2-propanol',
-  BuCl:'1-chlorobutane', azBu:'1-azidobutane', sBuOH:'2-butanol', EtOHp:'ethanol', sBuOMe:'2-methoxybutane'};
+  BuCl:'1-chlorobutane', azBu:'1-azidobutane', sBuOH:'2-butanol', EtOHp:'ethanol', sBuOMe:'2-methoxybutane',
+  PrSMe:'methyl propyl sulfide', BuI:'1-iodobutane', tBuCl:'2-chloro-2-methylpropane', tamCl:'2-chloro-2-methylbutane',
+  tamOH:'2-methyl-2-butanol', tamOMe:'2-methoxy-2-methylbutane', PrOMe:'1-methoxypropane', EtI:'iodoethane', EtOMe:'methoxyethane',
+  sBuI:'2-iodobutane', pent3Br:'3-bromopentane', pent2e:'(E)-2-pentene', pent3OEt:'3-ethoxypentane', iPrOEt:'2-ethoxypropane',
+  but1ene:'1-butene', hexBr:'(R)-3-bromo-3-methylhexane, with Br on a dash', hexOMe:'3-methoxy-3-methylhexane'};
 const SUBTXT={PrBr:'CH3CH2CH2Br', EtBr:'CH3CH2Br', tBuBr:'(CH3)3CBr', tBuOH:'(CH3)3COH', sBuBr:'CH3CH2CHBrCH3', sBuBrD:'CH3CH2CHBrCH3',
-  BuOH:'CH3CH2CH2CH2OH', tamBr:'(CH3)2CBrCH2CH3', pinOH:'(CH3)3CCH(OH)CH3', iPrI:'(CH3)2CHI', BuCl:'CH3CH2CH2CH2Cl', sBuOH:'CH3CH2CH(OH)CH3', m2b1:'CH2=C(CH3)CH2CH3', m2b2:'(CH3)2C=CHCH3'};
+  BuOH:'CH3CH2CH2CH2OH', tamBr:'(CH3)2CBrCH2CH3', pinOH:'(CH3)3CCH(OH)CH3', iPrI:'(CH3)2CHI', BuCl:'CH3CH2CH2CH2Cl', sBuOH:'CH3CH2CH(OH)CH3', m2b1:'CH2=C(CH3)CH2CH3', m2b2:'(CH3)2C=CHCH3',
+  tBuCl:'(CH3)3CCl', tamCl:'(CH3)2CClCH2CH3', tamOH:'(CH3)2C(OH)CH2CH3', EtI:'CH3CH2I', sBuI:'CH3CH2CHICH3', pent3Br:'CH3CH2CHBrCH2CH3', hexBr:'CH3CH2C(CH3)(Br)CH2CH2CH3'};
 const EtO='NaOCH<sub>2</sub>CH<sub>3</sub>', EtOH='CH<sub>3</sub>CH<sub>2</sub>OH', HEAT='heat (Δ)';
 const POOL=[
  {kind:'warm', sub:'PrBr', rg:'NaCN', cond:'DMSO', major:'SN2', pm:'nitrile', replay:['SN2','PrBr|NaCN'], short:'butanenitrile',
@@ -665,11 +688,92 @@ const POOL=[
   path:'Strong base, not bulky → 3° carbon → E2 → a small base gives the Zaitsev alkene.',
   why:'A strong base on a 3° carbon gives E2. Ethoxide is small, so it can reach the H on the inner CH<sub>2</sub> as easily as an H on a CH<sub>3</sub>. The <b>more</b> substituted alkene is more stable, so it wins. This is the Zaitsev product. (Compare <i>t</i>-BuOK, a bulky base, which gives the Hofmann alkene.)',
   prod:'2-methyl-2-butene, (CH<sub>3</sub>)<sub>2</sub>C=CHCH<sub>3</sub> (Zaitsev).'},
+ /* ---------- added 12/18: 18 more events (pool 41) ---------- */
+ {kind:'warm', sub:'PrBr', rg:'NaSCH<sub>3</sub>', cond:'DMSO', major:'SN2', pm:'PrSMe', replay:['SN2','PrBr|NaSMe'], short:'methyl propyl sulfide',
+  path:'CH<sub>3</sub>S<sup>−</sup> is a strong nucleophile and a weak base → 1° carbon → S<sub>N</sub>2.',
+  why:'CH<sub>3</sub>S<sup>−</sup> is a very strong nucleophile but only a weak base. The carbon with Br is primary (1°), so its back side is open. The sulfur attacks from the back while Br<sup>−</sup> leaves, in one step. That is S<sub>N</sub>2.',
+  prod:'methyl propyl sulfide, CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>SCH<sub>3</sub>.'},
+ {kind:'warm', sub:'BuCl', rg:'NaI', cond:'acetone', major:'SN2', pm:'BuI', replay:['SN2','BuCl|NaI'], short:'1-iodobutane',
+  path:'I<sup>−</sup> is a strong nucleophile and a very weak base → 1° carbon → S<sub>N</sub>2.',
+  why:'Iodide is a strong nucleophile and a very weak base, so it attacks the carbon and does not take an H. The carbon with Cl is primary (1°) and open. I<sup>−</sup> attacks from the back while Cl<sup>−</sup> leaves, in one step. In acetone, NaCl does not dissolve and falls out, which pushes the reaction forward.',
+  prod:'1-iodobutane, CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>I.'},
+ {kind:'warm', sub:'tamCl', rg:'NaOCH<sub>3</sub>', cond:'CH<sub>3</sub>OH, '+HEAT, major:'E2', pm:'m2b2', replay:['E2','tamCl|NaOMe'], short:'2-methyl-2-butene',
+  path:'CH<sub>3</sub>O<sup>−</sup> is a strong base → 3° carbon (no S<sub>N</sub>2) → E2.',
+  why:'Methoxide is a strong base. A tertiary (3°) carbon is too crowded for a back-side attack, so S<sub>N</sub>2 cannot happen. The base takes a β-H while Cl<sup>−</sup> leaves, in one step: E2. Methoxide is small, so the more substituted alkene wins (Zaitsev).',
+  prod:'2-methyl-2-butene, (CH<sub>3</sub>)<sub>2</sub>C=CHCH<sub>3</sub> (Zaitsev).'},
+ {kind:'warm', sub:'tamOH', rg:'H<sub>3</sub>PO<sub>4</sub>', cond:HEAT, major:'E1', pm:'m2b2', replay:['E1','tamOH|H3PO4'], short:'2-methyl-2-butene',
+  path:'Alcohol + strong acid + heat → 3° carbocation → E1.',
+  why:'Alone, OH is a poor leaving group. Phosphoric acid adds H<sup>+</sup> and makes OH<sub>2</sub><sup>+</sup>, and water leaves. A 3° carbocation forms. H<sub>2</sub>PO<sub>4</sub><sup>−</sup> is a very poor nucleophile and heat favors elimination, so a β-H leaves: E1. The more substituted alkene wins (Zaitsev).',
+  prod:'2-methyl-2-butene, (CH<sub>3</sub>)<sub>2</sub>C=CHCH<sub>3</sub> (Zaitsev).'},
+ {kind:'warm', sub:'BuOH', rg:'NaCN', cond:'DMSO', major:'NR', short:'no new product', nrText:'1-butanol stays 1-butanol',
+  path:'Check the leaving group first: it would be HO<sup>−</sup>, a poor leaving group → no reaction.',
+  why:'CN<sup>−</sup> is a strong nucleophile, but it cannot push out HO<sup>−</sup>, a poor leaving group. Without an acid to turn OH into OH<sub>2</sub><sup>+</sup>, there is no substitution and no elimination.',
+  prod:'none: 1-butanol stays 1-butanol.'},
+ {kind:'comp', sub:'tBuCl', rg:'H<sub>2</sub>O', cond:'25 °C (no heat)', major:'SN1', minor:'E1', pm:'tBuOH', mm:'ibut', short:'2-methyl-2-propanol', mshort:'2-methylpropene', tip:25, replay:['SN1','tBuCl|H2O'],
+  path:'Water is weak → 3° carbon → carbocation (S<sub>N</sub>1 or E1) → no heat → S<sub>N</sub>1 major, E1 minor.',
+  why:'Water is a weak nucleophile and a weak base, and a tertiary (3°) carbon is too crowded for a back-side attack. So Cl<sup>−</sup> leaves first and a 3° carbocation forms. Water adds to it and then loses H<sup>+</sup> (S<sub>N</sub>1), or a β-H leaves (E1). Without heat, substitution wins.',
+  prod:'major 2-methyl-2-propanol, (CH<sub>3</sub>)<sub>3</sub>COH; minor 2-methylpropene.'},
+ {kind:'comp', sub:'tamCl', rg:'H<sub>2</sub>O', cond:'25 °C (no heat)', major:'SN1', minor:'E1', pm:'tamOH', mm:'m2b2', short:'2-methyl-2-butanol', mshort:'2-methyl-2-butene', tip:25, replay:['SN1','tamCl|H2O'],
+  path:'Water is weak → 3° carbon → carbocation (S<sub>N</sub>1 or E1) → no heat → S<sub>N</sub>1 major, E1 minor.',
+  why:'Water is too weak to push Cl out, so Cl<sup>−</sup> leaves first and a 3° carbocation forms. Water can add to it (S<sub>N</sub>1, an alcohol after H<sup>+</sup> leaves), or a β-H can leave (E1, an alkene). There is no heat, so substitution wins.',
+  prod:'major 2-methyl-2-butanol, (CH<sub>3</sub>)<sub>2</sub>C(OH)CH<sub>2</sub>CH<sub>3</sub>; minor 2-methyl-2-butene.'},
+ {kind:'comp', sub:'tamCl', rg:'CH<sub>3</sub>OH', cond:'25 °C (no heat)', major:'SN1', minor:'E1', pm:'tamOMe', mm:'m2b2', short:'2-methoxy-2-methylbutane', mshort:'2-methyl-2-butene', tip:25, replay:['SN1','tamCl|MeOH'],
+  path:'Methanol is weak → 3° carbon → carbocation (S<sub>N</sub>1 or E1) → no heat → S<sub>N</sub>1 major, E1 minor.',
+  why:'Methanol is the solvent and a weak nucleophile. Cl<sup>−</sup> leaves first and a 3° carbocation forms. Methanol adds to it and loses H<sup>+</sup> (S<sub>N</sub>1, an ether), or a β-H leaves (E1). Without heat, substitution wins. This is solvolysis: the solvent is the nucleophile.',
+  prod:'major 2-methoxy-2-methylbutane; minor 2-methyl-2-butene.'},
+ {kind:'comp', sub:'tBuBr', rg:'CH<sub>3</sub>OH', cond:HEAT, major:'E1', minor:'SN1', pm:'ibut', mm:'tBuOMe', short:'2-methylpropene', mshort:'2-methoxy-2-methylpropane', tip:25, replay:['E1','tBuBr|MeOH'],
+  path:'Methanol is weak → 3° carbon → carbocation (S<sub>N</sub>1 or E1) → heat → E1 major, S<sub>N</sub>1 minor.',
+  why:'Same reagents as the cold reaction, but now with heat. Br<sup>−</sup> leaves first and a 3° carbocation forms. Methanol can add (S<sub>N</sub>1) or a β-H can leave (E1). Heat favors elimination, so E1 wins this time.',
+  prod:'major 2-methylpropene; minor 2-methoxy-2-methylpropane.'},
+ {kind:'comp', sub:'tamCl', rg:EtOH, cond:HEAT, major:'E1', minor:'SN1', pm:'m2b2', mm:'tamOEt', short:'2-methyl-2-butene', mshort:'2-ethoxy-2-methylbutane', tip:25, replay:['E1','tamCl|EtOHr'],
+  path:'Ethanol is weak → 3° carbon → carbocation (S<sub>N</sub>1 or E1) → heat → E1 major, S<sub>N</sub>1 minor.',
+  why:'Ethanol is a weak base and a weak nucleophile, so Cl<sup>−</sup> leaves first and a 3° carbocation forms. Heat favors elimination, so a β-H leaves (E1) more often than ethanol adds (S<sub>N</sub>1). The more substituted alkene wins (Zaitsev).',
+  prod:'major 2-methyl-2-butene (Zaitsev); minor 2-ethoxy-2-methylbutane.'},
+ {kind:'comp', sub:'tamBr', rg:'H<sub>2</sub>O', cond:HEAT, major:'E1', minor:'SN1', pm:'m2b2', mm:'tamOH', short:'2-methyl-2-butene', mshort:'2-methyl-2-butanol', tip:25, replay:['E1','tamBr|H2O'],
+  path:'Water is weak → 3° carbon → carbocation (S<sub>N</sub>1 or E1) → heat → E1 major, S<sub>N</sub>1 minor.',
+  why:'Water is weak, so Br<sup>−</sup> leaves first and a 3° carbocation forms. Water can add (S<sub>N</sub>1, an alcohol) or a β-H can leave (E1, an alkene). Heat favors elimination, so E1 wins, and the more substituted alkene forms (Zaitsev).',
+  prod:'major 2-methyl-2-butene (Zaitsev); minor 2-methyl-2-butanol.'},
+ {kind:'comp', sub:'PrBr', rg:'NaOCH<sub>3</sub>', cond:'CH<sub>3</sub>OH, 25 °C', major:'SN2', minor:'E2', pm:'PrOMe', mm:'propene', short:'1-methoxypropane', mshort:'propene', tip:27, replay:['SN2','PrBr|NaOMe'],
+  path:'Strong base, not bulky → 1° carbon → S<sub>N</sub>2 major, E2 minor.',
+  why:'Methoxide is a strong nucleophile and a strong base. The carbon with Br is primary (1°) and open, and methoxide is small, so it reaches the back of the carbon easily: S<sub>N</sub>2 wins. A little methoxide takes a β-H instead and makes propene, the minor E2 path.',
+  prod:'major 1-methoxypropane, CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OCH<sub>3</sub>; minor propene.'},
+ {kind:'comp', sub:'EtI', rg:'NaOCH<sub>3</sub>', cond:'CH<sub>3</sub>OH, 25 °C', major:'SN2', minor:'E2', pm:'EtOMe', mm:'ethene', short:'methoxyethane', mshort:'ethene', tip:27, replay:['SN2','EtI|NaOMe'],
+  path:'Strong base, not bulky → 1° carbon → S<sub>N</sub>2 major, E2 minor.',
+  why:'Iodoethane has a wide-open primary (1°) carbon, and I<sup>−</sup> is an excellent leaving group. Methoxide attacks from the back: S<sub>N</sub>2 wins. A small amount of ethene forms when methoxide takes a β-H instead (E2, minor).',
+  prod:'major methoxyethane, CH<sub>3</sub>CH<sub>2</sub>OCH<sub>3</sub>; minor ethene.'},
+ {kind:'comp', sub:'sBuI', rg:EtO, cond:EtOH+', '+HEAT, major:'E2', minor:'SN2', pm:'e2but', mm:'sBuOEt', short:'(<i>E</i>)-2-butene', mshort:'2-ethoxybutane', tip:28, replay:['E2','sBuI|NaOEt'],
+  path:'Strong base, not bulky → 2° carbon → E2 major, S<sub>N</sub>2 minor.',
+  why:'Ethoxide is a strong base and a strong nucleophile. The carbon with I is secondary (2°), so its back side is partly blocked, and heat helps elimination. Taking a β-H wins: E2, giving the more substituted alkene (Zaitsev). A little ethoxide still replaces I (S<sub>N</sub>2, minor).',
+  prod:'major (<i>E</i>)-2-butene (Zaitsev); minor 2-ethoxybutane.'},
+ {kind:'comp', sub:'pent3Br', rg:EtO, cond:EtOH+', '+HEAT, major:'E2', minor:'SN2', pm:'pent2e', mm:'pent3OEt', short:'(<i>E</i>)-2-pentene', mshort:'3-ethoxypentane', tip:28, replay:['E2','pent3Br|NaOEt'],
+  path:'Strong base, not bulky → 2° carbon → E2 major, S<sub>N</sub>2 minor.',
+  why:'Ethoxide is a strong base. The carbon with Br is secondary (2°), with an ethyl group on each side, so the back side is crowded. Taking a β-H is easier: E2 wins. Both sides give 2-pentene, and the (<i>E</i>) alkene (larger groups on opposite sides) is more stable. A little S<sub>N</sub>2 ether forms too.',
+  prod:'major (<i>E</i>)-2-pentene, CH<sub>3</sub>CH=CHCH<sub>2</sub>CH<sub>3</sub>; minor 3-ethoxypentane.'},
+ {kind:'comp', sub:'iPrI', rg:EtO, cond:EtOH+', '+HEAT, major:'E2', minor:'SN2', pm:'propene', mm:'iPrOEt', short:'propene', mshort:'2-ethoxypropane', tip:28, replay:['E2','iPrI|NaOEt'],
+  path:'Strong base, not bulky → 2° carbon → E2 major, S<sub>N</sub>2 minor.',
+  why:'Ethoxide is a strong base and a strong nucleophile. On a secondary (2°) carbon the back side is partly blocked, and heat favors elimination, so taking a β-H wins: E2. Some ethoxide still reaches the carbon and replaces I, so a little ether forms (S<sub>N</sub>2, minor).',
+  prod:'major propene, CH<sub>3</sub>CH=CH<sub>2</sub>; minor 2-ethoxypropane.'},
+ {kind:'twist', sub:'sBuI', rg:'<i>t</i>-BuOK', cond:'<i>t</i>-BuOH, '+HEAT, major:'E2', pm:'but1ene', tip:29, replay:['E2','sBuI|tBuOK'], short:'1-butene',
+  q2:{h:'2. Which alkene is the major product?', ans:'but1ene', opts:[
+    {id:'e2but', mol:'e2but', html:'(<i>E</i>)-2-butene (more substituted)'},
+    {id:'but1ene', mol:'but1ene', html:'1-butene (less substituted)'}]},
+  path:'Strong, bulky base → 2° carbon → E2 → bulky base gives the Hofmann alkene.',
+  why:'<i>t</i>-BuO<sup>−</sup> is a strong base and very bulky, so it does E2, not S<sub>N</sub>2. It takes the easy-to-reach H on the end CH<sub>3</sub> group, not the H on the inner CH<sub>2</sub>. The <b>less</b> substituted alkene wins: the Hofmann product.',
+  prod:'1-butene, CH<sub>2</sub>=CHCH<sub>2</sub>CH<sub>3</sub> (Hofmann).'},
+ {kind:'twist', sub:'hexBr', rg:'CH<sub>3</sub>OH', cond:'25 °C (no heat)', major:'SN1', pm:'hexOMe', replay:['SN1','hexBr|MeOH'], short:'3-methoxy-3-methylhexane (racemic)',
+  q2:{h:'2. What happens to the 3D shape at the carbon?', ans:'rac', opts:[
+    {id:'inv', html:'Inversion only: all (<i>S</i>)'},
+    {id:'rac', html:'A racemic mixture: both (<i>R</i>) and (<i>S</i>)'},
+    {id:'ret', html:'Retention only: all (<i>R</i>)'}]},
+  path:'Methanol is weak → 3° carbon → carbocation → S<sub>N</sub>1 → flat carbocation → racemic mixture.',
+  why:'Methanol is a weak nucleophile, and a 3° carbon is too crowded for S<sub>N</sub>2. Br<sup>−</sup> leaves first and makes a flat carbocation. Methanol can add from either face, so both the (<i>R</i>) and the (<i>S</i>) ether form: a racemic mixture (often with a little extra inversion). No heat, so substitution wins.',
+  prod:'3-methoxy-3-methylhexane, a racemic mixture of (<i>R</i>) and (<i>S</i>).'},
 ];
 const ROUNDS=[];   /* the 16 events of this game, drawn from POOL by buildGame() */
 const PASS=12;   /* 16 events: bronze 12-13, silver 14-15, gold 16 */
 
-/* ---------- DRAW A GAME: one warm-up each for SN2/E2/E1, one no-reaction (never first), 9 competitions
+/* POOL (12/18): 41 events = warm-ups 4 SN2, 3 E2, 3 E1, 3 no-reaction, comps 5 SN2>E2, 7 E2>SN2, 5 SN1>E1, 5 E1>SN1, 6 twists.
+---------- DRAW A GAME: one warm-up each for SN2/E2/E1, one no-reaction (never first), 9 competitions
    (2 SN2>E2, 3 E2>SN2, 2 SN1>E1, 2 E1>SN1), 3 of the 4 twists; order shuffled every game ---------- */
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function take(f,n){ return shuffle(POOL.filter(f)).slice(0,n); }
@@ -758,11 +862,14 @@ const TS_SUB={  /* groups on the reacting carbon: [in plane, wedge, dash] (SN2, 
   tBuBr:{g:['CH3','CH3','CH3'], Z:{a:['CH3','CH3'],b:['H','H']}}, tBuOH:{g:['CH3','CH3','CH3']},
   sBuBr:{g:['CH2CH3','CH3','H'], Z:{a:['CH3','H'],b:['CH3','H']}}, sBuBrD:{g:['CH2CH3','CH3','H']},
   tamBr:{g:['CH2CH3','CH3','CH3'], Z:{a:['CH3','CH3'],b:['CH3','H']}, H:{a:['CH2CH3','CH3'],b:['H','H']}},
-  iPrI:{g:['CH3','CH3','H'], Z:{a:['CH3','H'],b:['H','H']}}, sBuOH:{g:['CH2CH3','CH3','H']}, pinOH:{g:['C(CH3)3','CH3','H']}};
-const TS_LG={PrBr:'Br',EtBr:'Br',BuCl:'Cl',tBuBr:'Br',tBuOH:'OH',sBuBr:'Br',sBuBrD:'Br',tamBr:'Br',iPrI:'I',sBuOH:'OH',pinOH:'OH'};
-const TS_NU={NaCN:'CN',NaN3:'N3',NaOEt:'OCH2CH3',NaOH:'OH',NaOMe:'OCH3'};
+  iPrI:{g:['CH3','CH3','H'], Z:{a:['CH3','H'],b:['H','H']}}, sBuOH:{g:['CH2CH3','CH3','H']}, pinOH:{g:['C(CH3)3','CH3','H']},
+  EtI:{g:['CH3','H','H']}, tBuCl:{g:['CH3','CH3','CH3']}, tamCl:{g:['CH2CH3','CH3','CH3'], Z:{a:['CH3','CH3'],b:['CH3','H']}, H:{a:['CH2CH3','CH3'],b:['H','H']}},
+  tamOH:{g:['CH2CH3','CH3','CH3']}, sBuI:{g:['CH2CH3','CH3','H'], Z:{a:['CH3','H'],b:['CH3','H']}, H:{a:['CH2CH3','H'],b:['H','H']}},
+  pent3Br:{g:['CH2CH3','CH2CH3','H'], Z:{a:['CH2CH3','H'],b:['CH3','H']}}, hexBr:{g:['CH2CH2CH3','CH2CH3','CH3']}};
+const TS_LG={EtI:'I',tBuCl:'Cl',tamCl:'Cl',tamOH:'OH',sBuI:'I',pent3Br:'Br',hexBr:'Br',PrBr:'Br',EtBr:'Br',BuCl:'Cl',tBuBr:'Br',tBuOH:'OH',sBuBr:'Br',sBuBrD:'Br',tamBr:'Br',iPrI:'I',sBuOH:'OH',pinOH:'OH'};
+const TS_NU={NaI:'I',NaSMe:'SCH3',NaCN:'CN',NaN3:'N3',NaOEt:'OCH2CH3',NaOH:'OH',NaOMe:'OCH3'};
 const TS_BASE={NaOEt:'OEt',NaOH:'OH',NaOMe:'OMe',tBuOK:'OtBu'};
-const TS_REV={CH3:'H3C',CH2CH3:'CH3CH2',CH2CH2CH3:'CH3CH2CH2','C(CH3)3':'(CH3)3C',OH:'HO',OCH2CH3:'CH3CH2O',OCH3:'CH3O',CN:'NC',N3:'N3'};
+const TS_REV={SCH3:'CH3S',CH3:'H3C',CH2CH3:'CH3CH2',CH2CH2CH3:'CH3CH2CH2','C(CH3)3':'(CH3)3C',OH:'HO',OCH2CH3:'CH3CH2O',OCH3:'CH3O',CN:'NC',N3:'N3'};
 function tsW(s){let w=0;for(const c of s)w+=/\d/.test(c)?7:(/[()]/.test(c)?6:11);return w;}
 function tsLab(g,x,y,s,cls){ const t=el('text',{x,y,'text-anchor':'middle','dominant-baseline':'central',class:cls||'atom'},g); let sub=false,cur=null;
   for(const c of s){ const d=/\d/.test(c); if(!cur||d!==sub){ const a={}; if(cur&&d!==sub) a.dy=d?5:-5; if(d) a['font-size']='12'; cur=el('tspan',a,t); sub=d; } cur.textContent+=c; } return t; }
@@ -791,10 +898,10 @@ function drawTS(g,R){
   }
   if(R.major==='SN1'||R.major==='E1'){
     const c=[0,0], alc=lg==='OH', show=alc?'OH2':lg;
-    tsGroup(g,c,110,L,'p',S.g[0]); tsGroup(g,c,200,L,'w',S.g[1]); tsGroup(g,c,250,L,'h',S.g[2]);
+    const gs=[tsGroup(g,c,110,L,'p',S.g[0]), tsGroup(g,c,200,L,'w',S.g[1]), tsGroup(g,c,250,L,'h',S.g[2])];
     const pl=tsGroup(g,c,0,L*1.35,'d',show,'lgT','lg'); tsLab(g,0,0,'C','atom');
     tsLab(g,16,-19,'δ+','atom dlt'); tsLab(g,pl.x,-21,alc?'δ+':'δ−','lgT dlt');
-    const x0=-112, x1=pl.x+tsW(show)/2+10; tsBrackets(g,x0,x1,-78,72);
+    const x0=Math.min(-112,...gs.map(q=>q.x-tsW(q.t)/2-12)), x1=pl.x+tsW(show)/2+10; tsBrackets(g,x0,x1,-78,72);
     return {box:[x0-6,-92,x1-x0+30,176], cap:`‡ Slow-step transition state (S<sub>N</sub>1 and E1 share it): δ+ on C, ${alc?'δ+ on OH<sub>2</sub>':'δ− on '+lg}`,
       desc:`Slow-step transition state, the same for SN1 and E1: the bond from the carbon to ${alc?'the OH2 group':lg} is half broken (dashed). The carbon carries a partial positive charge, delta plus, and ${alc?'the OH2 group also carries delta plus':lg+' carries delta minus'}.`};
   }

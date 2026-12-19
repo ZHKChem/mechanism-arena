@@ -153,6 +153,37 @@
   @media (min-width:1100px){
     body.fit .stageL:has(details.chk[open]) svg.court,body.fit .stageL:has(details.chk[open]) svg.field{width:min(100%, calc((100vh - 290px) * 1.818))}
   }
+
+  /* ---- whole page fits the window on wide screens (fit_page.py) ---- */
+  @media (min-width:1100px){
+    body.fit.t1 .pick h3{font-size:.95rem;margin:0 0 2px}
+    body.fit.t1 .stage .subcard svg{width:112px} body.fit.t1 .stage .subcard{flex-basis:124px;width:124px;padding:2px 2px 4px}
+    body.fit.t1 .subname{font-size:.82rem}
+    body.fit.t1 .orb{width:60px;height:60px} body.fit.t1 .orb span{font-size:.74rem} body.fit.t1 .balls{margin:2px 0}
+    body.fit.t1 .feedback{font-size:.9rem;line-height:1.3;padding:4px 10px;margin-top:3px;min-height:0}
+    body.fit.t1 .pick #prodBox{margin-top:4px;padding:6px 10px} body.fit.t1 .pick .product svg{width:170px;flex-basis:170px}
+    body.fit.t1 .pick .product p{font-size:.88rem;line-height:1.25}
+    body.fit.t1 .voicecap{font-size:.9rem;padding:2px 8px}
+    body.fit.t1 #game.panel,body.fit.t1 #intro.panel,body.fit.t1 #end.panel{padding:6px 12px;margin:4px 0}
+    body.fit.t1 #intro p,body.fit.t1 #intro li{margin:.25em 0;line-height:1.35}
+    body.fit.t1 #intro h2,body.fit.t1 #end h2{margin:.1em 0 .25em}
+    body.fit.t2 .stage .subcard svg{width:96px} body.fit.t2 .stage .subcard{flex-basis:108px;width:108px}
+    body.fit.t2 .subname{font-size:.78rem}
+    body.fit.t2 .orb{width:54px;height:54px} body.fit.t2 .orb span{font-size:.7rem} body.fit.t2 .orb span.long,body.fit.t2 .orb span.xlong{font-size:.6rem}
+    body.fit.t2 .feedback{font-size:.86rem;line-height:1.25}
+    body.fit.t2 .pick .product svg{width:140px;flex-basis:140px} body.fit.t2 .pick .product p{font-size:.84rem}
+    body.fit.t2 h1{font-size:1.15rem} body.fit.t2 .sub,body.fit.t2 .topopts{font-size:.88rem}
+    body.fit.t2 #intro{font-size:.92rem}
+    body.fit.t3 .stage .subcard svg{width:84px} body.fit.t3 .stage .subcard{flex-basis:96px;width:96px}
+    body.fit.t3 .orb{width:50px;height:50px}
+    body.fit.t3 .feedback{font-size:.82rem}
+    body.fit.t3 .pick .product svg{width:120px;flex-basis:120px} body.fit.t3 .pick .product p{font-size:.8rem;margin-bottom:2px}
+    body.fit.t3 #intro{font-size:.86rem}
+    body.fit.t3 .pick #prodBox p{font-size:.86rem;line-height:1.25} body.fit.t4 .pick #prodBox p{font-size:.8rem} body.fit.t4 .feedback{font-size:.8rem;line-height:1.2;padding:3px 8px} body.fit.t4 .pick #prodBox h2{font-size:.95rem;margin:0 0 2px} body.fit.t4 .pick .product p,body.fit.t4 .pick #prodBox p{margin:0 0 2px;line-height:1.2} body.fit.t4 .pick #prodBox .btn{padding:4px 14px}
+    body.fit.t1 .stageL details.chk .rules{columns:3;column-gap:18px;font-size:.84rem;line-height:1.25;margin:0 0 4px}
+    body.fit.t1 .stageL details.chk{margin-top:3px;padding:0 8px}
+    body.fit.t1 .target{font-size:.92rem}
+  }
   .backnav{margin:0 0 6px;font-size:.95rem} .backnav a{color:var(--teal-d);font-weight:600}
   html.replay .backnav{display:none}
 </style>
@@ -931,6 +962,50 @@ window.__T={get idx(){return idx}, set idx(v){idx=v}, loadRound, ROUNDS, SUBS, R
   for(const sel of BOXES){ const b=document.querySelector(sel); if(b) mo.observe(b,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']}); }
   addEventListener('resize',later); later();
   window.__fitFormulas=run;
+})();
+</script>
+<script>
+/* ---------- FIT THE PAGE: no scrolling on wide screens (her request 12/18) ---------- */
+(function(){
+  const WIDE=1100, LEVELS=['t1','t2','t3','t4']; let MINH=190;
+  const body=document.body, game=document.getElementById('game');
+  const court=()=>document.querySelector('.stage svg.court, .stage svg.field');
+  const visible=el=>el&&!el.classList.contains('hidden')&&el.getClientRects().length;
+  const over=()=>Math.ceil(document.documentElement.scrollHeight-innerHeight);
+  let busy=false, queued=false;
+  function run(){
+    queued=false; if(busy) return; busy=true;
+    try{
+      const c=court();
+      LEVELS.forEach(l=>body.classList.remove(l)); if(c) c.style.width='';
+      if(innerWidth<WIDE){ return; }
+      let lv=0; const chk=document.querySelector('.stageL details.chk'); MINH=(chk&&chk.open)?130:190;
+      for(let step=0; step<12; step++){
+        const o=over(); if(o<=0) break;
+        const L=document.querySelector('.stageL'), P=document.querySelector('.pick');
+        const inGame=visible(game)&&L&&P;
+        if(inGame && c){
+          const lb=L.getBoundingClientRect().bottom, pb=P.getBoundingClientRect().bottom, ch=c.getBoundingClientRect().height;
+          if(lb>=pb-1 && ch>MINH+1 && !(chk&&chk.open&&lv===0)){
+            const nh=Math.max(MINH, ch-o-2), w=c.getBoundingClientRect().width;
+            c.style.width=Math.floor(w*nh/ch)+'px'; continue;
+          }
+        }
+        if(lv>=LEVELS.length) break;
+        body.classList.add(LEVELS[lv++]);
+      }
+    } finally { busy=false; }
+  }
+  function later(){ if(!queued){ queued=true; setTimeout(run,40); } }
+  const mo=new MutationObserver(later);
+  for(const id of ['intro','game','end','fb','prodBox','subs','balls','voiceCap']){
+    const el=document.getElementById(id);
+    if(el) mo.observe(el,{childList:true,subtree:id!=='game',characterData:true,attributes:true,attributeFilter:['class','open']});
+  }
+  document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',later));
+  addEventListener('resize',later); later();
+  if(window.ResizeObserver){ const ro=new ResizeObserver(later); ['main','.stageL','.pick'].forEach(q=>{const e=document.querySelector(q); if(e) ro.observe(e);}); }
+  window.__fitPage=run;
 })();
 </script>
 </body>

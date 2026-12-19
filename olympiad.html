@@ -144,6 +144,37 @@
     body.fit .stageL:has(details.chk[open]) svg.court,body.fit .stageL:has(details.chk[open]) svg.field{width:min(100%, calc((100vh - 290px) * 1.818))}
   }
 
+  /* ---- whole page fits the window on wide screens (fit_page.py) ---- */
+  @media (min-width:1100px){
+    body.fit.t1 .pick h3{font-size:.95rem;margin:0 0 2px}
+    body.fit.t1 .stage .subcard svg{width:112px} body.fit.t1 .stage .subcard{flex-basis:124px;width:124px;padding:2px 2px 4px}
+    body.fit.t1 .subname{font-size:.82rem}
+    body.fit.t1 .orb{width:60px;height:60px} body.fit.t1 .orb span{font-size:.74rem} body.fit.t1 .balls{margin:2px 0}
+    body.fit.t1 .feedback{font-size:.9rem;line-height:1.3;padding:4px 10px;margin-top:3px;min-height:0}
+    body.fit.t1 .pick #prodBox{margin-top:4px;padding:6px 10px} body.fit.t1 .pick .product svg{width:170px;flex-basis:170px}
+    body.fit.t1 .pick .product p{font-size:.88rem;line-height:1.25}
+    body.fit.t1 .voicecap{font-size:.9rem;padding:2px 8px}
+    body.fit.t1 #game.panel,body.fit.t1 #intro.panel,body.fit.t1 #end.panel{padding:6px 12px;margin:4px 0}
+    body.fit.t1 #intro p,body.fit.t1 #intro li{margin:.25em 0;line-height:1.35}
+    body.fit.t1 #intro h2,body.fit.t1 #end h2{margin:.1em 0 .25em}
+    body.fit.t2 .stage .subcard svg{width:96px} body.fit.t2 .stage .subcard{flex-basis:108px;width:108px}
+    body.fit.t2 .subname{font-size:.78rem}
+    body.fit.t2 .orb{width:54px;height:54px} body.fit.t2 .orb span{font-size:.7rem} body.fit.t2 .orb span.long,body.fit.t2 .orb span.xlong{font-size:.6rem}
+    body.fit.t2 .feedback{font-size:.86rem;line-height:1.25}
+    body.fit.t2 .pick .product svg{width:140px;flex-basis:140px} body.fit.t2 .pick .product p{font-size:.84rem}
+    body.fit.t2 h1{font-size:1.15rem} body.fit.t2 .sub,body.fit.t2 .topopts{font-size:.88rem}
+    body.fit.t2 #intro{font-size:.92rem}
+    body.fit.t3 .stage .subcard svg{width:84px} body.fit.t3 .stage .subcard{flex-basis:96px;width:96px}
+    body.fit.t3 .orb{width:50px;height:50px}
+    body.fit.t3 .feedback{font-size:.82rem}
+    body.fit.t3 .pick .product svg{width:120px;flex-basis:120px} body.fit.t3 .pick .product p{font-size:.8rem;margin-bottom:2px}
+    body.fit.t3 #intro{font-size:.86rem}
+    body.fit.t3 .pick #prodBox p{font-size:.86rem;line-height:1.25} body.fit.t4 .pick #prodBox p{font-size:.8rem} body.fit.t4 .feedback{font-size:.8rem;line-height:1.2;padding:3px 8px} body.fit.t4 .pick #prodBox h2{font-size:.95rem;margin:0 0 2px} body.fit.t4 .pick .product p,body.fit.t4 .pick #prodBox p{margin:0 0 2px;line-height:1.2} body.fit.t4 .pick #prodBox .btn{padding:4px 14px}
+    body.fit.t1 .stageL details.chk .rules{columns:3;column-gap:18px;font-size:.84rem;line-height:1.25;margin:0 0 4px}
+    body.fit.t1 .stageL details.chk{margin-top:3px;padding:0 8px}
+    body.fit.t1 .target{font-size:.92rem}
+  }
+
   .tsfig{margin:8px 0 10px}
   .tsfig svg{display:block;max-width:100%;height:auto;background:#fff;border:2px solid var(--teal);border-radius:12px}
   .tsfig figcaption{font-size:.92rem;font-weight:600;color:var(--teal-d);margin-top:4px}

@@ -308,6 +308,31 @@
     <p><button class="btn" id="againBtn">Play again</button></p>
   </section>
 </main>
+<script>
+/* ---------- FIT: every structure stays inside its box (her request 12/18) ---------- */
+(function(){
+  const PAD=6, BOXES=['#prodBox','#subs'];
+  function fitGroup(box){
+    const svgs=[...box.querySelectorAll('svg')].filter(s=>s.getAttribute('viewBox')&&s.getClientRects().length);
+    if(!svgs.length) return;
+    for(const s of svgs){ if(!s.dataset.vb0) s.dataset.vb0=s.getAttribute('viewBox'); }
+    let [x0,y0,w,h]=svgs[0].dataset.vb0.split(/[ ,]+/).map(Number), x1=x0+w, y1=y0+h;
+    for(const s of svgs){ const [a,b,c,d]=s.dataset.vb0.split(/[ ,]+/).map(Number); x0=Math.min(x0,a); y0=Math.min(y0,b); x1=Math.max(x1,a+c); y1=Math.max(y1,b+d);
+      for(const g of s.children){ if(g.tagName==='title'||g.tagName==='desc') continue; let bb; try{ const r=g.getBoundingClientRect(), M=s.getScreenCTM().inverse(), p=new DOMPoint(r.left,r.top).matrixTransform(M), q=new DOMPoint(r.right,r.bottom).matrixTransform(M); bb={x:p.x,y:p.y,width:q.x-p.x,height:q.y-p.y}; }catch(e){ continue; }
+        if(!bb.width&&!bb.height) continue;
+        x0=Math.min(x0,bb.x-PAD); y0=Math.min(y0,bb.y-PAD); x1=Math.max(x1,bb.x+bb.width+PAD); y1=Math.max(y1,bb.y+bb.height+PAD); } }
+    const vb=`${x0} ${y0} ${x1-x0} ${y1-y0}`;
+    for(const s of svgs) if(s.getAttribute('viewBox')!==vb) s.setAttribute('viewBox',vb);
+  }
+  let queued=false;
+  function run(){ queued=false; for(const sel of BOXES){ const b=document.querySelector(sel); if(b) fitGroup(b); } }
+  function later(){ if(!queued){ queued=true; requestAnimationFrame(()=>requestAnimationFrame(run)); } }
+  const mo=new MutationObserver(later);
+  for(const sel of BOXES){ const b=document.querySelector(sel); if(b) mo.observe(b,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']}); }
+  addEventListener('resize',later); later();
+  window.__fitFormulas=run;
+})();
+</script>
 
 <script>
 'use strict';

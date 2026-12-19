@@ -72,6 +72,7 @@
   .atom{font-size:17px;fill:#1b1b1b;font-weight:600}
   .nuT{font-size:17px;fill:var(--nu);font-weight:700}
   .lgT{font-size:17px;fill:var(--lg);font-weight:700}
+  .dlt{font-size:15px;font-weight:800}
   .plus{font-size:20px;fill:var(--bad);font-weight:800}
   .bnd{stroke:#1b1b1b;stroke-width:2.4;stroke-linecap:round}
   .bnd.nu{stroke:var(--nu)} .bnd.lg{stroke:var(--lg)}
@@ -513,7 +514,7 @@ function judge(s,r){
 }
 
 /* condensed formulas written toward the left of the carbon */
-const REV={CH3:'H3C',OH:'HO',OCH3:'CH3O',OCH2CH3:'CH3CH2O','OH2⁺':'H2O⁺','O⁺(H)CH3':'CH3(H)O⁺','O⁺(H)CH2CH3':'CH3CH2(H)O⁺',CH2CH3:'CH3CH2',CH2CH2CH3:'CH3CH2CH2',C6H5:'C6H5','CH(CH3)2':'(CH3)2CH',Br:'Br'};
+const REV={CH3:'H3C',OH:'HO',OCH3:'CH3O',OCH2CH3:'CH3CH2O','OH2⁺':'H2O⁺','O⁺(H)CH3':'CH3(H)O⁺','O⁺(H)CH2CH3':'CH3CH2(H)O⁺',OH2:'H2O','O(H)CH3':'CH3(H)O','O(H)CH2CH3':'CH3CH2(H)O',CH2CH3:'CH3CH2',CH2CH2CH3:'CH3CH2CH2',C6H5:'C6H5','CH(CH3)2':'(CH3)2CH',Br:'Br'};
 const BOND_WORD={p:'in the plane of the page',w:'on a wedge (toward you)',h:'on a dashed bond (away from you)'};
 const SPOKEN={H:'H',CH3:'a methyl group',CH2CH3:'an ethyl group',CH2CH2CH3:'a propyl group',CH2CH2CH2CH3:'a butyl group',C6H5:'a phenyl ring','CH(CH3)2':'an isopropyl group','CH2CH(CH3)2':'an isobutyl group'};
 
@@ -555,7 +556,7 @@ function drawMol(g,st){
     el('ellipse',{cx:33,cy:0,rx:17,ry:11,class:'lobe'},o);
   }
   addLabel(g,0,0,'C','atom');
-  if(st.cation){ const p=addLabel(g,12,-16,'+','plus'); p.setAttribute('opacity',st.cation); }
+  if(st.cation&&!st.dC){ const p=addLabel(g,12,-16,'+','plus'); p.setAttribute('opacity',st.cation); }
   const ordered=st.ligs.slice().sort((p,q)=>(p[2]==='w')-(q[2]==='w'));
   for(const [t,a,b] of ordered){
     const ts=TS_ANG[a], pr=PROD_ANG[a], k=st.t||0;
@@ -563,8 +564,12 @@ function drawMol(g,st){
     const r=ang*Math.PI/180, vx=Math.cos(r), vy=-Math.sin(r);
     bond(g,vx,vy,L,b); labelAt(g,vx,vy,L,t,'atom');
   }
-  if(st.lg&&st.lgOp>0){ const gg=el('g',{opacity:st.lgOp},g); bond(gg,1,0,L,'p','lg'); labelAt(gg,1,0,L,st.lg,'lgT'); }
+  if(st.lg&&st.lgOp>0){ const gg=el('g',{opacity:st.lgOp},g); bond(gg,1,0,st.lgD||L,st.lgDash?'d':'p','lg'); labelAt(gg,1,0,st.lgD||L,st.lgShow||st.lg,'lgT'); }
   if(st.nu){ const ux=st.nuSide==='R'?1:-1; bond(g,ux,0,st.nuD||L,st.nuDash?'d':'p','nu'); labelAt(g,ux,0,st.nuD||L,st.nu,'nuT'); }
+  /* transition-state partial charges */
+  if(st.dC) addLabel(g,st.nuSide==='R'?-20:18,-18,'δ+','atom dlt');
+  if(st.dLg){ const s=st.lgShow||st.lg, d=st.lgD||L; addLabel(g,d+8+estW(s)/2,-21,'δ'+st.dLg,'lgT dlt'); }
+  if(st.dNu){ const ux=st.nuSide==='R'?1:-1, s=ux<0?(REV[st.nu]||st.nu):st.nu, d=st.nuD||L; addLabel(g,ux*(d+8+estW(s)/2),-21,'δ'+st.dNu,'nuT dlt'); }
 }
 function shiftLigs(s){ return s.ligs.map((l,i)=>[s.shift[i],l[1],l[2]]); }
 
@@ -715,6 +720,15 @@ async function missAnim(k,s){
   resetBall();
 }
 
+async function attackTS(states,gs,first,r){
+  const sign=r.nuMid?'+':'−', show=first.replace('⁺',''), stepCap=$('cap').textContent;
+  states.forEach((st,i)=>{ st.t=.5; st.cation=.4; st.nuD=L*1.35; st.nuDash=true; st.nu=show; st.dC=1; st.dNu=sign; drawMol(gs[i],st); });
+  caption(`‡ Transition state (fast step): δ+ on C, δ${sign} on ${r.nuMid?'O':plainText(first)}`);
+  $('fieldDesc').textContent=`Transition state of the fast step: the nucleophile is half bonded to the carbon (dashed)${states.length>1?', on both sides of the flat carbocation':''}. The carbon still carries a partial positive charge, delta plus, and the ${r.nuMid?'oxygen of the nucleophile carries delta plus':'bromide carries delta minus'}.`;
+  await wait(1800);
+  states.forEach((st,i)=>{ st.nu=first; st.dC=0; st.dNu=null; });
+  caption(stepCap);
+}
 async function playSN1(s,r){
   const st={t:0,ligs:s.ligs,lg:s.lg,lgOp:1};
   const out=(s.out||s.lg+'⁻');
@@ -729,6 +743,12 @@ async function playSN1(s,r){
   caption(`Step ${n++} (slow): ${out.replace('H2O','H₂O')} leaves on its own`);
   const v9 = narrate&&!s.pre ? say(9) : null;
   await wait(500);
+  { const stepCap=$('cap').textContent;
+    st.lgDash=true; st.lgD=L*1.35; st.lgShow=s.pre?'OH2':null; st.dC=1; st.dLg=s.pre?'+':'−'; drawMol(molA,st);
+    caption(s.pre?'‡ Transition state (slow step): δ+ on C and δ+ on OH₂':`‡ Transition state (slow step): δ+ on C, δ− on ${s.lg}`);
+    $('fieldDesc').textContent=`Transition state of the slow step: the bond from the carbon to ${s.pre?'the OH2 group':s.lg} is half broken (dashed). The carbon carries a partial positive charge, delta plus, and ${s.pre?'the OH2 group also carries delta plus: the positive charge is shared':s.lg+' carries a partial negative charge, delta minus'}.`;
+    await wait(1800);
+    st.lgDash=false; st.lgD=null; st.lgShow=null; st.dC=0; st.dLg=null; drawMol(molA,st); caption(stepCap); }
   const lgG=el('g',{},$('field'));
   await tween(1600,t=>{
     st.lgOp=0; st.t=.5*t; st.cation=t; drawMol(molA,st);
@@ -759,9 +779,11 @@ async function playSN1(s,r){
       wrapB.setAttribute('transform',`translate(${MX+77*t},${MY}) scale(${1-.5*t})`);
     },ease);
     st.nu=stB.nu=first; st.nuSide='L'; stB.nuSide='R';
-    await tween(900,t=>{
-      st.t=.5+.5*t; stB.t=.5-.5*t; st.cation=stB.cation=1-t; st.nuD=stB.nuD=L*(1.6-.6*t);
-      st.nuDash=stB.nuDash=t<.6; drawMol(molA,st); drawMol(molB,stB);
+    await tween(500,t=>{ st.cation=stB.cation=1-.6*t; st.nuD=stB.nuD=L*(1.6-.25*t); st.nuDash=stB.nuDash=true; drawMol(molA,st); drawMol(molB,stB); },ease);
+    await attackTS([st,stB],[molA,molB],first,r);
+    await tween(600,t=>{
+      st.t=.5+.5*t; stB.t=.5-.5*t; st.cation=stB.cation=.4*(1-t); st.nuD=stB.nuD=L*(1.35-.35*t);
+      st.nuDash=stB.nuDash=t<.4; drawMol(molA,st); drawMol(molB,stB);
     },ease);
     pop('Both sides! Two products',true);
     await say(15);
@@ -773,7 +795,9 @@ async function playSN1(s,r){
     });
   }else{
     st.nu=first; st.nuSide='L';
-    await tween(900,t=>{ st.t=.5+.5*t; st.cation=1-t; st.nuD=L*(1.6-.6*t); st.nuDash=t<.6; drawMol(molA,st); },ease);
+    await tween(500,t=>{ st.cation=1-.6*t; st.nuD=L*(1.6-.25*t); st.nuDash=true; drawMol(molA,st); },ease);
+    await attackTS([st],[molA],first,r);
+    await tween(600,t=>{ st.t=.5+.5*t; st.cation=.4*(1-t); st.nuD=L*(1.35-.35*t); st.nuDash=t<.4; drawMol(molA,st); },ease);
     if(r.nuMid){ await wait(1000); await protonStep(n++,[st],[molA],r.nu,r); }
     caption('GOAL!');
     await tween(800,t=>wrapA.setAttribute('transform',`translate(${MX},${MY+130*t*t}) scale(${1-.3*t})`));

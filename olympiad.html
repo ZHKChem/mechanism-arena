@@ -70,6 +70,7 @@
   .card{fill:#fff;stroke:var(--teal);stroke-width:2.5}
   .pop{font-size:26px;font-weight:800;fill:var(--bad);stroke:#fff;stroke-width:5px;paint-order:stroke}
   .pop.good{fill:var(--ok)}
+  .dlt{font-size:15px;font-weight:800}
   .cap{font-size:15px;font-weight:700;fill:var(--teal-d)}
   .zoomMol{display:none}
   main{max-width:1420px}
@@ -143,6 +144,10 @@
     body.fit .stageL:has(details.chk[open]) svg.court,body.fit .stageL:has(details.chk[open]) svg.field{width:min(100%, calc((100vh - 290px) * 1.818))}
   }
 
+  .tsfig{margin:8px 0 10px}
+  .tsfig svg{display:block;max-width:100%;height:auto;background:#fff;border:2px solid var(--teal);border-radius:12px}
+  .tsfig figcaption{font-size:.92rem;font-weight:600;color:var(--teal-d);margin-top:4px}
+  .tsmol .hT{font-size:17px;fill:#1b1b1b;font-weight:800}
   .stadium{width:min(100%, calc(22vh * 5.333));min-width:min(100%,280px);height:auto;display:block;border-radius:12px;margin:0 auto 4px}
   .gamegrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px 20px;align-items:start;margin-top:8px}
   .gL,.gR{min-width:0}
@@ -337,6 +342,7 @@
       <p><b>Playbook path:</b> <span id="pathTxt"></span></p>
       <p><b>Referee’s notes:</b> <span id="whyTxt"></span></p>
       <p><b>Product:</b> <span id="prodTxt"></span></p>
+      <figure id="tsFig" class="tsfig hidden"><svg id="tsSvg" class="tsmol" role="img" aria-label="Transition state"><g id="tsG"></g></svg><figcaption id="tsCap"></figcaption></figure>
       <p class="btnrow"><button class="btn" id="replayBtn">Watch the replay</button> <button class="btn" id="nextBtn">Next event</button></p>
     </div>
     <div id="pbGame"></div>
@@ -734,7 +740,7 @@ function makeCall(){
   const ul=$('parts'); ul.textContent='';
   for(const [good,lab,you,ans] of parts){ const li=document.createElement('li');
     li.innerHTML=good?`✓ ${lab}: <b>${you}</b>. Right.`:`✗ ${lab}: you called <b>${you}</b>. The answer is <b>${ans}</b>.`; ul.appendChild(li); }
-  $('pathTxt').innerHTML=R.path; $('whyTxt').innerHTML=R.why; $('prodTxt').innerHTML=R.prod;
+  $('pathTxt').innerHTML=R.path; $('whyTxt').innerHTML=R.why; $('prodTxt').innerHTML=R.prod; showTS(R);
   const rb=$('replayBtn');
   if(R.replay){ rb.classList.remove('hidden'); rb.innerHTML=`Watch the replay on ${MECH[R.replay[0]].where}`; } else rb.classList.add('hidden');
   $('nextBtn').textContent=idx+1<ROUNDS.length?'Next event':'See the final score';
@@ -745,6 +751,76 @@ function makeCall(){
   else{ streak=0; say([16,17,18]);
     if(!ok1) say('sayMech' in R?R.sayMech:SAY_MECH[R.major], R.tip||null);
     else{ if(R.kind==='comp') say(24); if(R.tip) say(R.tip); } }
+}
+/* ---------- TRANSITION STATES for the review (same geometry as the courts) ---------- */
+const TS_SUB={  /* groups on the reacting carbon: [in plane, wedge, dash] (SN2, SN1/E1); E2 views: a=[in plane, wedge], b=[in plane, dash] */
+  PrBr:{g:['CH2CH3','H','H'], Z:{a:['H','H'],b:['CH3','H']}}, EtBr:{g:['CH3','H','H']}, BuCl:{g:['CH2CH2CH3','H','H']},
+  tBuBr:{g:['CH3','CH3','CH3'], Z:{a:['CH3','CH3'],b:['H','H']}}, tBuOH:{g:['CH3','CH3','CH3']},
+  sBuBr:{g:['CH2CH3','CH3','H'], Z:{a:['CH3','H'],b:['CH3','H']}}, sBuBrD:{g:['CH2CH3','CH3','H']},
+  tamBr:{g:['CH2CH3','CH3','CH3'], Z:{a:['CH3','CH3'],b:['CH3','H']}, H:{a:['CH2CH3','CH3'],b:['H','H']}},
+  iPrI:{g:['CH3','CH3','H'], Z:{a:['CH3','H'],b:['H','H']}}, sBuOH:{g:['CH2CH3','CH3','H']}, pinOH:{g:['C(CH3)3','CH3','H']}};
+const TS_LG={PrBr:'Br',EtBr:'Br',BuCl:'Cl',tBuBr:'Br',tBuOH:'OH',sBuBr:'Br',sBuBrD:'Br',tamBr:'Br',iPrI:'I',sBuOH:'OH',pinOH:'OH'};
+const TS_NU={NaCN:'CN',NaN3:'N3',NaOEt:'OCH2CH3',NaOH:'OH',NaOMe:'OCH3'};
+const TS_BASE={NaOEt:'OEt',NaOH:'OH',NaOMe:'OMe',tBuOK:'OtBu'};
+const TS_REV={CH3:'H3C',CH2CH3:'CH3CH2',CH2CH2CH3:'CH3CH2CH2','C(CH3)3':'(CH3)3C',OH:'HO',OCH2CH3:'CH3CH2O',OCH3:'CH3O',CN:'NC',N3:'N3'};
+function tsW(s){let w=0;for(const c of s)w+=/\d/.test(c)?7:(/[()]/.test(c)?6:11);return w;}
+function tsLab(g,x,y,s,cls){ const t=el('text',{x,y,'text-anchor':'middle','dominant-baseline':'central',class:cls||'atom'},g); let sub=false,cur=null;
+  for(const c of s){ const d=/\d/.test(c); if(!cur||d!==sub){ const a={}; if(cur&&d!==sub) a.dy=d?5:-5; if(d) a['font-size']='12'; cur=el('tspan',a,t); sub=d; } cur.textContent+=c; } return t; }
+function tsBond(g,c,ang,len,kind,cls){ const r=ang*Math.PI/180, ux=Math.cos(r), uy=-Math.sin(r);
+  const x0=c[0]+ux*11,y0=c[1]+uy*11,x1=c[0]+ux*len,y1=c[1]+uy*len;
+  if(kind==='w'){ const nx=-uy*4,ny=ux*4; el('polygon',{points:`${x0},${y0} ${x1+nx},${y1+ny} ${x1-nx},${y1-ny}`,fill:'#1b1b1b'},g); }
+  else if(kind==='h'){ for(let i=1;i<=6;i++){ const f=i/6,px=x0+(x1-x0)*f,py=y0+(y1-y0)*f,h=.6+3.6*f;
+    el('line',{x1:px-uy*h,y1:py+ux*h,x2:px+uy*h,y2:py-ux*h,class:'bnd','stroke-width':1.8},g);} }
+  else { const ln=el('line',{x1:x0,y1:y0,x2:x1,y2:y1,class:'bnd'+(cls?' '+cls:'')},g); if(kind==='d') ln.setAttribute('stroke-dasharray','5 4'); } }
+function tsAt(c,ang,len,s){ const r=ang*Math.PI/180, ux=Math.cos(r), uy=-Math.sin(r), t=ux<-.4?(TS_REV[s]||s):s, off=8+Math.abs(ux)*tsW(t)/2+Math.abs(uy)*9;
+  return {x:c[0]+ux*(len+off), y:c[1]+uy*(len+off), t}; }
+function tsGroup(g,c,ang,len,kind,s,cls,bcls){ tsBond(g,c,ang,len,kind,bcls); const p=tsAt(c,ang,len,s); tsLab(g,p.x,p.y,p.t,cls||'atom'); return p; }
+function tsBrackets(g,x0,x1,y0,y1){ const d=`M${x0+7} ${y0} h-7 v${y1-y0} h7 M${x1-7} ${y0} h7 v${y1-y0} h-7`;
+  el('path',{d,fill:'none',stroke:'#1b1b1b','stroke-width':1.8},g); tsLab(g,x1+9,y0+4,'‡','atom'); }
+/* returns {box:[x0,y0,w,h], cap, desc} */
+function drawTS(g,R){
+  g.textContent=''; const sid=R.sub, S=TS_SUB[sid], lg=TS_LG[sid], rid=R.replay&&R.replay[1].split('|')[1], L=44;
+  if(R.major==='SN2'){
+    const nu=TS_NU[rid]||'Nu', c=[0,0];
+    tsGroup(g,c,90,L,'p',S.g[0]); tsGroup(g,c,240,L,'w',S.g[1]); tsGroup(g,c,300,L,'h',S.g[2]);
+    const pn=tsGroup(g,c,180,L*1.35,'d',nu,'nuT','nu'), pl=tsGroup(g,c,0,L*1.35,'d',lg,'lgT','lg');
+    tsLab(g,0,0,'C','atom'); tsLab(g,pn.x,-21,'δ−','nuT dlt'); tsLab(g,pl.x,-21,'δ−','lgT dlt');
+    const x0=pn.x-tsW(pn.t)/2-10, x1=pl.x+tsW(pl.t)/2+10; tsBrackets(g,x0,x1,-78,72);
+    return {box:[x0-6,-92,x1-x0+30,176], cap:`‡ S<sub>N</sub>2 transition state (one step): δ− on ${nu.replace(/(\d)/g,'<sub>$1</sub>')} and on ${lg}`,
+      desc:`SN2 transition state: the nucleophile and ${lg} are both half bonded to the carbon (dashed), on opposite sides. The other three groups are flat around the carbon. Each of the nucleophile and ${lg} carries a partial negative charge, delta minus.`};
+  }
+  if(R.major==='SN1'||R.major==='E1'){
+    const c=[0,0], alc=lg==='OH', show=alc?'OH2':lg;
+    tsGroup(g,c,110,L,'p',S.g[0]); tsGroup(g,c,200,L,'w',S.g[1]); tsGroup(g,c,250,L,'h',S.g[2]);
+    const pl=tsGroup(g,c,0,L*1.35,'d',show,'lgT','lg'); tsLab(g,0,0,'C','atom');
+    tsLab(g,16,-19,'δ+','atom dlt'); tsLab(g,pl.x,-21,alc?'δ+':'δ−','lgT dlt');
+    const x0=-112, x1=pl.x+tsW(show)/2+10; tsBrackets(g,x0,x1,-78,72);
+    return {box:[x0-6,-92,x1-x0+30,176], cap:`‡ Slow-step transition state (S<sub>N</sub>1 and E1 share it): δ+ on C, ${alc?'δ+ on OH<sub>2</sub>':'δ− on '+lg}`,
+      desc:`Slow-step transition state, the same for SN1 and E1: the bond from the carbon to ${alc?'the OH2 group':lg} is half broken (dashed). The carbon carries a partial positive charge, delta plus, and ${alc?'the OH2 group also carries delta plus':lg+' carries delta minus'}.`};
+  }
+  if(R.major==='E2'){
+    const v=(rid==='tBuOK'&&S.H)?S.H:S.Z, CA=[-28,0], CB=[28,0], LB=40, base=TS_BASE[rid]||'B';
+    el('line',{x1:CA[0]+11,y1:0,x2:CB[0]-11,y2:0,class:'bnd'},g);
+    el('line',{x1:CA[0]+14,y1:7,x2:CB[0]-14,y2:7,class:'bnd','stroke-dasharray':'5 4'},g);
+    tsGroup(g,CA,240,LB,'p',v.a[0]); tsGroup(g,CB,60,LB,'p',v.b[0]); tsGroup(g,CB,286,LB,'h',v.b[1]);
+    const hp=tsGroup(g,CB,325,LB,'d','H','hT');
+    const pl=tsGroup(g,CA,145,LB*1.25,'d',lg,'lgT','lg'); tsLab(g,pl.x,pl.y-20,'δ−','lgT dlt');
+    tsGroup(g,CA,106,LB,'w',v.a[1]);
+    tsLab(g,CA[0],0,'C','atom'); tsLab(g,CB[0],0,'C','atom');
+    const o=[hp.x+8,hp.y+32], w=tsW(base);
+    el('line',{x1:hp.x+2,y1:hp.y+9,x2:o[0]-1,y2:o[1]-10,class:'bnd nu','stroke-dasharray':'4 3'},g);
+    tsLab(g,o[0]-5.5+w/2,o[1],base,'nuT'); tsLab(g,o[0]+13,o[1]-18,'δ−','nuT dlt');
+    const x0=-112, x1=Math.max(o[0]-5.5+w+10,110); tsBrackets(g,x0,x1,-82,86);
+    return {box:[x0-6,-96,x1-x0+30,190], cap:`‡ E2 transition state (one step): δ− on the base and on ${lg}`,
+      desc:`E2 transition state: the base is half bonded to the anti H, the C–H and C–${lg} bonds are half broken and the C=C is half formed (all dashed). The base and ${lg} each carry a partial negative charge, delta minus.`};
+  }
+  return null;
+}
+function showTS(R){
+  const fig=$('tsFig'); if(!R.replay||!TS_SUB[R.sub]){ fig.classList.add('hidden'); return; }
+  const sv=$('tsSvg'), r=drawTS($('tsG'),R); if(!r){ fig.classList.add('hidden'); return; }
+  sv.setAttribute('viewBox',r.box.join(' ')); sv.style.width=Math.round(r.box[2]*1.0)+'px';
+  $('tsCap').innerHTML=(R.kind==='comp'?'Major path. ':'')+r.cap; sv.setAttribute('aria-label',r.desc); fig.classList.remove('hidden');
 }
 function openReplay(R,from){
   R=R||ROUNDS[idx]; if(!R.replay) return; const M=MECH[R.replay[0]]; replayFrom=from||$('replayBtn');

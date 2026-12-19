@@ -410,6 +410,284 @@
 </script>
 
 <script>
+/* ---------- RINGS: cyclopentane and cyclohexane substrates (her request 12/19) ----------
+   One shared drawing + mechanism module for all four courts and the Olympiad.
+   Skeletal ring, flat (top view): carbon C1 (the one with the leaving group) is the right-hand corner.
+   Wedge = toward you, dash = away from you. cis = same side (both wedges), trans = one wedge + one dash.
+   M (a drawing state): {n, B, cx, subs:[{id,v,a,b,lab,cls,bcls,op,d,bop}], dbl:[{k,op,dash}], plus:{v,op}, dC, deltas:[{id,txt,cls}], extra(g)}
+   v = ring corner (0 = C1, counting counterclockwise), a = angle away from the outward direction, b = p plain, w wedge, h dash,
+   d dashed (partial bond), x double bond (exocyclic); d = bond length in units of B. Ring bond k joins corner k and k+1. */
+const RING=(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const el=(t,a,p)=>{ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; };
+  const W=s=>{ let w=0; for(const c of s) w+=/\d/.test(c)?7:(/[()⁺⁻]/.test(c)?6:11); return w; };
+  function lab(g,x,y,s,cls){
+    const t=el('text',{x,y,'text-anchor':'middle','dominant-baseline':'central',class:cls||'atom'},g); let sub=false, cur=null;
+    for(const c of s){ const d=/\d/.test(c); if(!cur||d!==sub){ const a={}; if(cur&&d!==sub) a.dy=d?5:-5; if(d) a['font-size']='12'; cur=el('tspan',a,t); sub=d; } cur.textContent+=c; }
+    return t;
+  }
+  const REV={CH3:'H3C',CH2:'H2C',OH:'HO',CN:'NC',OCH3:'H3CO',OCH2CH3:'CH3CH2O',SCH3:'H3CS',N3:'N3','OH2⁺':'H2O⁺',OH2:'H2O',
+    'O⁺(H)CH3':'CH3(H)O⁺','O⁺(H)CH2CH3':'CH3CH2(H)O⁺'};
+  const rad=a=>a*Math.PI/180, dir=a=>[Math.cos(rad(a)),-Math.sin(rad(a))];
+  const R_=M=>M.B/(2*Math.sin(Math.PI/M.n));
+  function P(M,k){ const th=k*360/M.n, r=R_(M), [ux,uy]=dir(th); return [M.cx+r*ux, (M.cy||0)+r*uy]; }
+  const ang=(M,s)=>s.v*360/M.n+(s.a||0);
+  function end(M,s,f){ const [x,y]=P(M,s.v), [ux,uy]=dir(ang(M,s)), L=(s.d||1)*M.B*(f==null?1:f); return [x+ux*L,y+uy*L]; }
+  function labPos(M,s,extra){ const [x,y]=P(M,s.v), [ux,uy]=dir(ang(M,s)), t=ux<-.4?(REV[s.lab]||s.lab):s.lab,
+    off=8+Math.abs(ux)*W(t)/2+Math.abs(uy)*9, L=(s.d||1)*M.B+off+(extra||0); return {x:x+ux*L,y:y+uy*L,t,ux,uy}; }
+  function bond(g,M,s){
+    const [x0,y0]=P(M,s.v), [x1,y1]=end(M,s), [ux,uy]=dir(ang(M,s)), cls='bnd'+(s.bcls?' '+s.bcls:'');
+    if(s.b==='w'){ const nx=-uy*4.2, ny=ux*4.2; el('polygon',{points:`${x0},${y0} ${x1+nx},${y1+ny} ${x1-nx},${y1-ny}`,fill:'#1b1b1b'},g); }
+    else if(s.b==='h'){ for(let i=1;i<=6;i++){ const t=i/6, px=x0+(x1-x0)*t, py=y0+(y1-y0)*t, h=.6+3.6*t;
+      el('line',{x1:px-uy*h,y1:py+ux*h,x2:px+uy*h,y2:py-ux*h,class:cls,'stroke-width':1.8},g); } }
+    else { el('line',{x1:x0,y1:y0,x2:x1,y2:y1,class:cls,...(s.b==='d'?{'stroke-dasharray':'5 4'}:{})},g);
+      if(s.b==='x'||s.b==='xd'){ const px=-uy*5.5, py=ux*5.5; el('line',{x1:x0+px+ux*3,y1:y0+py+uy*3,x2:x1+px,y2:y1+py,class:cls,...(s.b==='xd'?{'stroke-dasharray':'5 4'}:{})},g); } }
+  }
+  function charge(g,x,y,sign,op){ const q=el('g',{opacity:op==null?1:op},g);
+    el('circle',{cx:x,cy:y,r:7.5,fill:'#fff',stroke:'#1b1b1b','stroke-width':1.4},q);
+    el('path',{d:sign==='−'?`M${x-4} ${y} h8`:`M${x-4} ${y} h8 M${x} ${y-4} v8`,stroke:'#1b1b1b','stroke-width':1.6},q); }
+  /* where the charge of a ring carbon goes: outside the ring, or inside it when two groups already point out */
+  function cPt(M,v){ const two=M.subs.some(s=>s.v===v&&Math.abs(s.a||0)>10&&(s.op??1)>0), [x,y]=P(M,v), [ux,uy]=dir(v*360/M.n+(two?180:62)); return [x+ux*17, y+uy*17]; }
+  function draw(g,M){
+    g.textContent='';
+    if(M.card) el('rect',{x:M.card[0],y:M.card[1],width:M.card[2],height:M.card[3],rx:12,class:'card'},g);
+    const n=M.n;
+    for(let k=0;k<n;k++){ const a=P(M,k), b=P(M,(k+1)%n); el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'bnd'},g); }
+    for(const d of (M.dbl||[])){ if((d.op??1)<=0) continue;
+      const a=P(M,d.k), b=P(M,(d.k+1)%n), mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2, cx=M.cx, tx=cx-mx, ty=(M.cy||0)-my, m=Math.hypot(tx,ty), ox=tx/m*6, oy=ty/m*6, f=.16;
+      el('line',{x1:a[0]+(b[0]-a[0])*f+ox,y1:a[1]+(b[1]-a[1])*f+oy,x2:b[0]-(b[0]-a[0])*f+ox,y2:b[1]-(b[1]-a[1])*f+oy,class:'bnd',opacity:d.op??1,...(d.dash?{'stroke-dasharray':'5 4'}:{})},g); }
+    const order=(M.subs||[]).slice().sort((p,q)=>(p.b==='w')-(q.b==='w'));
+    for(const s of order){ const op=s.op??1; if(op<=0) continue; const gg=el('g',{opacity:op},g);
+      if((s.bop??1)>0) bond(gg,M,s);
+      const p=labPos(M,s); lab(gg,p.x,p.y,p.t,s.cls||(s.lab==='H'?'hT':'atom')); }
+    if(M.plus&&(M.plus.op??1)>0){ const [x,y]=cPt(M,M.plus.v); charge(g,x,y,'+',M.plus.op??1); }
+    if(M.dC!=null){ const [x,y]=cPt(M,M.dC); lab(g,x,y,'δ+','atom dlt'); }
+    for(const dt of (M.deltas||[])){ const s=M.subs.find(q=>q.id===dt.id); if(!s) continue; const p=labPos(M,s); lab(g,p.x,p.y-20,dt.txt,(dt.cls||s.cls||'atom')+' dlt'); }
+    if(M.extra) M.extra(g);
+  }
+  function arrow(g,p0,c,p1){
+    el('path',{d:`M${p0[0]} ${p0[1]} Q${c[0]} ${c[1]} ${p1[0]} ${p1[1]}`,fill:'none',stroke:'#1849a9','stroke-width':2.2},g);
+    const dx=p1[0]-c[0], dy=p1[1]-c[1], m=Math.hypot(dx,dy)||1, ux=dx/m, uy=dy/m;
+    el('polygon',{points:`${p1[0]},${p1[1]} ${p1[0]-ux*9-uy*4.5},${p1[1]-uy*9+ux*4.5} ${p1[0]-ux*9+uy*4.5},${p1[1]-uy*9-ux*4.5}`,fill:'#1849a9'},g);
+  }
+  /* a curved arrow from p0 to p1 that bows to one side (s = +1 or -1) */
+  function bow(g,p0,p1,s,k){ const mx=(p0[0]+p1[0])/2, my=(p0[1]+p1[1])/2, dx=p1[0]-p0[0], dy=p1[1]-p0[1], m=Math.hypot(dx,dy)||1;
+    arrow(g,p0,[mx-dy/m*(k||22)*s, my+dx/m*(k||22)*s],p1); }
+  /* bond to the leaving group: the arrow goes around the label, never through it */
+  function lgArrow(gg,M,lg){ const lm=end(M,lg,.5), pl=labPos(M,lg), up=pl.uy>-.2; bow(gg,lm,[pl.x-2,pl.y+(up?-13:13)],up?-1:1,up?18:14); }
+  const ringMid=(M,k)=>{ const a=P(M,k), b=P(M,(k+1)%M.n); return [(a[0]+b[0])/2,(a[1]+b[1])/2]; };
+
+  /* ---------- the ring substrates ---------- */
+  const SUB={
+    cpBr:{n:5, name:'bromocyclopentane', deg:'2', lg:'Br', subs:[{id:'lg',v:0,b:'p',lab:'Br'}],
+      e2:{lgb:'w', H:[{id:'h1',v:1,b:'h'},{id:'h4',v:4,b:'h'}], Z:{h:'h1',k:0}}, e1:{h:'h1',k:0},
+      desc:'a five-carbon ring (cyclopentane) with Br on the right-hand carbon'},
+    cyBr:{n:6, name:'bromocyclohexane', deg:'2', lg:'Br', subs:[{id:'lg',v:0,b:'p',lab:'Br'}],
+      e2:{lgb:'w', H:[{id:'h1',v:1,b:'h'},{id:'h5',v:5,b:'h'}], Z:{h:'h1',k:0}}, e1:{h:'h1',k:0},
+      desc:'a six-carbon ring (cyclohexane) with Br on the right-hand carbon'},
+    cyCl:{n:6, name:'chlorocyclohexane', deg:'2', lg:'Cl', subs:[{id:'lg',v:0,b:'p',lab:'Cl'}],
+      e2:{lgb:'w', H:[{id:'h1',v:1,b:'h'},{id:'h5',v:5,b:'h'}], Z:{h:'h1',k:0}}, e1:{h:'h1',k:0},
+      desc:'a six-carbon ring (cyclohexane) with Cl on the right-hand carbon'},
+    cpI:{n:5, name:'iodocyclopentane', deg:'2', lg:'I', subs:[{id:'lg',v:0,b:'p',lab:'I'}],
+      e2:{lgb:'w', H:[{id:'h1',v:1,b:'h'},{id:'h4',v:4,b:'h'}], Z:{h:'h1',k:0}}, e1:{h:'h1',k:0},
+      desc:'a five-carbon ring (cyclopentane) with I on the right-hand carbon'},
+    MecyBr:{n:6, name:'1-bromo-1-methylcyclohexane', deg:'3', lg:'Br', subs:[{id:'lg',v:0,a:32,b:'p',lab:'Br'},{id:'me',v:0,a:-32,b:'p',lab:'CH3'}],
+      e2:{lgb:'w', meb:'h', H:[{id:'h1',v:1,b:'h'}], Z:{h:'h1',k:0}, H_:{exo:'me'}}, e1:{h:'h1',k:0},
+      desc:'a six-carbon ring with Br and a CH3 group both on the right-hand carbon'},
+    MecpCl:{n:5, name:'1-chloro-1-methylcyclopentane', deg:'3', lg:'Cl', subs:[{id:'lg',v:0,a:32,b:'p',lab:'Cl'},{id:'me',v:0,a:-32,b:'p',lab:'CH3'}],
+      e2:{lgb:'w', meb:'h', H:[{id:'h1',v:1,b:'h'}], Z:{h:'h1',k:0}, H_:{exo:'me'}}, e1:{h:'h1',k:0},
+      desc:'a five-carbon ring with Cl and a CH3 group both on the right-hand carbon'},
+    MecpBr:{n:5, name:'1-bromo-1-methylcyclopentane', deg:'3', lg:'Br', subs:[{id:'lg',v:0,a:32,b:'p',lab:'Br'},{id:'me',v:0,a:-32,b:'p',lab:'CH3'}],
+      e2:{lgb:'w', meb:'h', H:[{id:'h1',v:1,b:'h'}], Z:{h:'h1',k:0}, H_:{exo:'me'}}, e1:{h:'h1',k:0},
+      desc:'a five-carbon ring with Br and a CH3 group both on the right-hand carbon'},
+    cyOH:{n:6, name:'cyclohexanol', deg:'2', lg:'OH', poor:true, subs:[{id:'lg',v:0,b:'p',lab:'OH'}],
+      e2:{lgb:'w', H:[{id:'h1',v:1,b:'h'},{id:'h5',v:5,b:'h'}], Z:{h:'h1',k:0}}, e1:{h:'h1',k:0},
+      desc:'a six-carbon ring with an OH group on the right-hand carbon'},
+    MecyOH:{n:6, name:'1-methylcyclohexanol', deg:'3', lg:'OH', poor:true, subs:[{id:'lg',v:0,a:32,b:'p',lab:'OH'},{id:'me',v:0,a:-32,b:'p',lab:'CH3'}],
+      e2:{lgb:'w', meb:'h', H:[{id:'h1',v:1,b:'h'}], Z:{h:'h1',k:0}}, e1:{h:'h1',k:0},
+      desc:'a six-carbon ring with an OH group and a CH3 group both on the right-hand carbon'},
+    cpOH:{n:5, name:'cyclopentanol', deg:'2', lg:'OH', poor:true, subs:[{id:'lg',v:0,b:'p',lab:'OH'}],
+      e2:{lgb:'w', H:[{id:'h1',v:1,b:'h'},{id:'h4',v:4,b:'h'}], Z:{h:'h1',k:0}}, e1:{h:'h1',k:0},
+      desc:'a five-carbon ring with an OH group on the right-hand carbon'},
+    cisBr4Me:{n:6, name:'<i>cis</i>-1-bromo-4-methylcyclohexane', plain:'cis-1-bromo-4-methylcyclohexane', deg:'2', lg:'Br', cistrans:true,
+      subs:[{id:'lg',v:0,b:'w',lab:'Br'},{id:'me',v:3,b:'w',lab:'CH3'}],
+      e2:{lgb:'w', H:[{id:'h1',v:1,b:'h'},{id:'h5',v:5,b:'h'}], Z:{h:'h1',k:0}}, e1:{h:'h1',k:0},
+      desc:'a six-carbon ring with Br on a wedge on the right-hand carbon and a CH3 group on a wedge on the opposite (left-hand) carbon: both toward you, so they are cis'},
+    cisBr3Me:{n:5, name:'<i>cis</i>-1-bromo-3-methylcyclopentane', plain:'cis-1-bromo-3-methylcyclopentane', deg:'2', lg:'Br', cistrans:true,
+      subs:[{id:'lg',v:0,b:'w',lab:'Br'},{id:'me',v:2,b:'w',lab:'CH3'}],
+      e2:{lgb:'w', H:[{id:'h1',v:1,b:'h'},{id:'h4',v:4,b:'h'}], Z:{h:'h4',k:4}}, e1:{h:'h4',k:4},
+      desc:'a five-carbon ring with Br on a wedge on the right-hand carbon and a CH3 group on a wedge two carbons away (upper left): both toward you, so they are cis'},
+    cisBrMe2:{n:6, name:'<i>cis</i>-1-bromo-2-methylcyclohexane', plain:'cis-1-bromo-2-methylcyclohexane', deg:'2', lg:'Br', cistrans:true,
+      subs:[{id:'lg',v:0,b:'w',lab:'Br'},{id:'me',v:1,a:28,b:'w',lab:'CH3'}],
+      e2:{lgb:'w', H:[{id:'h1',v:1,a:-34,b:'h'},{id:'h5',v:5,b:'h'}], Z:{h:'h1',k:0}, H_:{h:'h5',k:5}}, e1:{h:'h1',k:0},
+      desc:'a six-carbon ring with Br on a wedge on the right-hand carbon and a CH3 group on a wedge on the next carbon up: both toward you, so they are cis. The H on that next carbon is on a dash, anti to the Br'},
+    transBrMe2:{n:6, name:'<i>trans</i>-1-bromo-2-methylcyclohexane', plain:'trans-1-bromo-2-methylcyclohexane', deg:'2', lg:'Br', cistrans:true,
+      subs:[{id:'lg',v:0,b:'w',lab:'Br'},{id:'me',v:1,a:28,b:'h',lab:'CH3'}],
+      e2:{lgb:'w', H:[{id:'h1',v:1,a:-34,b:'w'},{id:'h5',v:5,b:'h'}], Z:{h:'h5',k:5}}, e1:{h:'h1',k:0},
+      desc:'a six-carbon ring with Br on a wedge on the right-hand carbon and a CH3 group on a dash on the next carbon up: one toward you, one away, so they are trans. The H on the CH3 carbon is on a wedge, on the same side as the Br. The only H anti to the Br is on the carbon below, on a dash'}
+  };
+  /* ring drawings use the court's bond length B; the ring sits left of C1 so the leaving group points right */
+  /* [x0,y0,x1,y1] of everything drawn (corners + labels) */
+  function extents(M){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; const add=(x,y,w,h)=>{x0=Math.min(x0,x-w);x1=Math.max(x1,x+w);y0=Math.min(y0,y-h);y1=Math.max(y1,y+h);};
+    for(let k=0;k<M.n;k++){ const p=P(M,k); add(p[0],p[1],0,0); }
+    for(const s of M.subs){ if((s.op??1)<=0) continue; const p=labPos(M,s); add(p.x,p.y,W(p.t)/2,10); } return [x0,y0,x1,y1]; }
+  function base(id,B,o){ const S=SUB[id], n=S.n, r=B/(2*Math.sin(Math.PI/n));
+    const M={n,B,cx:-r+B*.35,subs:S.subs.map(s=>({...s,cls:s.id==='lg'?'lgT':undefined,bcls:s.id==='lg'?'lg':undefined})),dbl:[],deltas:[]};
+    if(o&&o.shift!=null) M.cx=-r+o.shift;
+    else { const e=extents(M); M.cx-= (e[0]+e[2])/2; }   /* centered: the same for the substrate and its products */
+    return M; }
+  /* a card around the substrate, roomy enough for the nucleophile or base during the play */
+  function card(M,pad,mw,mh){ const e=extents(M), p=pad||34, w=Math.max(mw||270,e[2]-e[0]+2*p+40), h=Math.max(mh||170,e[3]-e[1]+2*p); return [-w/2,-h/2,w,h]; }
+  /* card + position on a court: (mx,my) = the court's molecule point; the card stays left of xmax and below ymin (the caption line) */
+  function place(M,mx,my,ymin,pad,mw,mh){ const c=card(M,pad,mw,mh), dx=Math.min(0,790-(mx+c[0]+c[2])), dy=Math.max(0,ymin-(my+c[1]));
+    M.cx+=dx; M.cy=dy; M.card=[c[0]+dx,c[1]+dy,c[2],c[3]]; return M; }
+  function view(id,B,kind,o){
+    const S=SUB[id], M=base(id,B,o);
+    if(kind==='e2'){ const E=S.e2; M.subs.find(s=>s.id==='lg').b=E.lgb; if(E.meb) M.subs.find(s=>s.id==='me').b=E.meb;
+      for(const h of E.H) M.subs.push({...h,lab:'H',cls:'hT'}); }
+    return M;
+  }
+  const flip=b=>b==='w'?'h':b==='h'?'w':'p';
+  /* ---------- product builders (static) ---------- */
+  function prodSN2(id,B,nu,o){ const M=base(id,B,o), lg=M.subs.find(s=>s.id==='lg');
+    Object.assign(lg,{id:'nu',lab:nu,b:flip(lg.b),cls:'nuT',bcls:undefined}); return M; }
+  function prodSN1(id,B,nu,o){ const M=base(id,B,o), lg=M.subs.find(s=>s.id==='lg');
+    Object.assign(lg,{id:'nu',lab:nu,b:'p',cls:'nuT',bcls:undefined}); return M; }
+  /* path: 'Z' (small base) or 'H' (bulky base: exocyclic C=CH2 when there is a CH3 on C1); which = 'e2' or 'e1' */
+  function prodElim(id,B,which,path,o){
+    const S=SUB[id], M=base(id,B,o); M.subs=M.subs.filter(s=>s.id!=='lg');
+    const P_=which==='e1'?S.e1:(path==='H'&&S.e2.H_?S.e2.H_:S.e2.Z);
+    if(P_.exo){ const me=M.subs.find(s=>s.id===P_.exo); Object.assign(me,{lab:'CH2',b:'x',a:0}); return M; }
+    M.dbl=[{k:P_.k,op:1}];
+    const a=P_.k, b=(P_.k+1)%S.n;   /* the two alkene carbons: groups on them lie flat */
+    for(const s of M.subs) if(s.v===a||s.v===b){ s.b='p'; s.a=0; }
+    return M;
+  }
+  /* ---------- mechanism players (ctx: tween, wait, ease, caption, desc, ts) ---------- */
+  const sub=(M,id)=>M.subs.find(s=>s.id===id);
+  const anion=s=>/^(I|Br|Cl)$/.test(s)?s+'⁻':'⁻'+s;
+  async function sn2(ctx,g,M,nu){
+    const lg=sub(M,'lg'), to=flip(lg.b), a0=lg.a||0, N={id:'nu',v:0,a:a0-34,b:'d',lab:anion(nu),cls:'nuT',bcls:'nu',d:1.85,op:0,bop:0};
+    M.subs.push(N);
+    await ctx.tween(600,t=>{ N.op=t; lg.a=a0+34*t; draw(g,M); },ctx.ease);
+    M.extra=gg=>{ const pn=labPos(M,N), c1=P(M,0);
+      bow(gg,[pn.x-12,pn.y-4],[c1[0]+5,c1[1]+6],1,16); lgArrow(gg,M,lg); };
+    draw(g,M); await ctx.wait(1300); M.extra=null;
+    N.lab=nu; N.bop=1; N.d=1.35; lg.b='d'; lg.d=1.35; M.deltas=[{id:'nu',txt:'δ−'},{id:'lg',txt:'δ−'}]; draw(g,M);
+    await ctx.ts(`‡ Transition state: δ− on ${nu} and on ${lg.lab}`,
+      `Transition state: the nucleophile comes in from the face opposite the ${lg.lab} (from the back), and both are half bonded to the ring carbon (dashed). Each carries a partial negative charge, delta minus.`);
+    M.deltas=[]; lg.bop=0; lg.lab+='⁻';
+    await ctx.tween(800,t=>{ lg.d=1.35+1.6*t; lg.op=1-t; N.d=1.35-.35*t; N.a=a0-34+34*t; N.b=t<.5?'d':to; draw(g,M); },ctx.ease);
+    M.subs=M.subs.filter(s=>s!==lg); N.d=1; N.a=a0; N.b=to; N.bcls=undefined; draw(g,M); return M;
+  }
+  /* step 1 of SN1/E1: the leaving group leaves, the flat cation forms */
+  async function leave(ctx,g,M,alc){
+    const lg=sub(M,'lg'), me=sub(M,'me'), shown=alc?'OH2':lg.lab;
+    M.extra=gg=>lgArrow(gg,M,lg);
+    draw(g,M); await ctx.wait(1200); M.extra=null;
+    lg.lab=shown; lg.b='d'; lg.d=1.3; M.dC=0; M.deltas=[{id:'lg',txt:alc?'δ+':'δ−'}]; draw(g,M);
+    await ctx.ts(alc?'‡ Transition state (slow step): δ+ on C and δ+ on OH₂':`‡ Transition state (slow step): δ+ on C, δ− on ${lg.lab}`,
+      `Transition state of the slow step: the bond from the ring carbon to ${alc?'the OH2 group':lg.lab} is half broken (dashed). The carbon carries a partial positive charge, delta plus, and ${alc?'the OH2 group also carries delta plus':lg.lab+' carries a partial negative charge, delta minus'}.`);
+    M.dC=null; M.deltas=[]; lg.bop=0; lg.lab=alc?'H2O':lg.lab+'⁻'; M.plus={v:0,op:0};
+    const a0=me?me.a:0;
+    await ctx.tween(1200,t=>{ lg.d=1.3+1.4*t; lg.op=1-t; M.plus.op=t; if(me) me.a=a0*(1-t); draw(g,M); },ctx.ease);
+    M.subs=M.subs.filter(s=>s!==lg); draw(g,M); return M;
+  }
+  /* SN1 step 2: the nucleophile bonds to the flat cation (lab = what bonds first, e.g. OH2⁺) */
+  async function attack(ctx,g,M,first,sign){
+    const me=sub(M,'me'), N={id:'nu',v:0,a:me?32:0,b:'d',lab:first.replace('⁺',''),cls:'nuT',bcls:'nu',d:1.7,op:0,bop:0}, free=N.lab;
+    if(sign==='−') N.lab=anion(free);
+    M.subs.push(N);
+    await ctx.tween(500,t=>{ N.op=t; draw(g,M); },ctx.ease);
+    M.extra=gg=>{ const pn=labPos(M,N), c1=P(M,0); bow(gg,[pn.x-12,pn.y+11],[c1[0]+9,c1[1]-4],-1,12); };
+    draw(g,M); await ctx.wait(1200); M.extra=null; N.lab=free;
+    await ctx.tween(500,t=>{ N.d=1.7-.35*t; if(me) me.a=-32*t; draw(g,M); },ctx.ease); N.bop=1;
+    M.dC=0; M.plus.op=0; M.deltas=[{id:'nu',txt:'δ'+sign}]; draw(g,M);
+    await ctx.ts(`‡ Transition state (fast step): δ+ on C, δ${sign} on ${sign==='+'?'O':N.lab}`,
+      'Transition state of the fast step: the nucleophile is half bonded to the flat ring carbon (dashed). The carbon still carries a partial positive charge, delta plus.');
+    M.dC=null; M.deltas=[]; N.lab=first;
+    await ctx.tween(500,t=>{ N.d=1.35-.35*t; N.b=t<.4?'d':'p'; draw(g,M); },ctx.ease);
+    N.bcls=undefined; M.plus=null; draw(g,M); return M;
+  }
+  /* SN1 step 3: a solvent molecule takes H+ from the O (acc = H2O, accH = H3O+) */
+  async function proton(ctx,g,M,final,acc,accH){
+    const N=sub(M,'nu'), p=labPos(M,N), x=p.x, y0=p.y+34;
+    const pill=(gg,x,y,t)=>{ const q=el('g',{},gg), w=W(t)+12; el('rect',{x:x-w/2,y:y-12,width:w,height:24,rx:7,fill:'#fff',stroke:'#7a8a92'},q); lab(q,x,y,t,'atom'); return q; };
+    await ctx.tween(700,t=>{ M.extra=gg=>pill(gg,x+30*(1-t),y0+40*(1-t),acc); draw(g,M); },ctx.ease);
+    await ctx.tween(600,t=>{ M.extra=gg=>{ pill(gg,x,y0,acc); el('line',{x1:x,y1:p.y+10,x2:x,y2:y0-12,stroke:'#a3231b','stroke-width':1.6,'stroke-dasharray':'3 3'},gg); lab(gg,x+12,p.y+6+16*t,'H⁺','lgT'); }; draw(g,M); },ctx.ease);
+    N.lab=final;
+    await ctx.tween(800,t=>{ M.extra=gg=>pill(gg,x+30*t,y0+50*t,accH).setAttribute('opacity',1-t*.9); draw(g,M); });
+    M.extra=null; draw(g,M); return M;
+  }
+  /* E2 (one step). M = view(...,'e2'). path 'Z' or 'H'. base = label like 'OEt'. */
+  function e2Target(id,path){ const E=SUB[id].e2; return (path==='H'&&E.H_)?E.H_:E.Z; }
+  async function e2(ctx,g,M,id,path,baseLab){
+    const T=e2Target(id,path), lg=sub(M,'lg'), tgt=T.exo?sub(M,T.exo):sub(M,T.h), k=T.exo?null:T.k;
+    const tw=()=>W(labPos(M,tgt).t)/2, pB=()=>{ const p=labPos(M,tgt); return [p.x+tw()+p.ux*14+W(baseLab)/2+16, p.y+p.uy*34]; };
+    const drawBase=(gg,ts)=>{ const p=labPos(M,tgt), b=pB(); el('line',{x1:p.x+tw()+1,y1:p.y+p.uy*4,x2:b[0]-W(baseLab)/2-3,y2:b[1]-p.uy*3,class:'bnd nu','stroke-dasharray':'3 3'},gg);
+      lab(gg,b[0],b[1],baseLab,'nuT'); if(ts) lab(gg,b[0]+W(baseLab)/2+8,b[1]-14,'δ−','nuT dlt'); };
+    M.extra=gg=>{ const p=labPos(M,tgt), b=pB(), cv=P(M,tgt.v), hm=[(cv[0]+p.x)/2,(cv[1]+p.y)/2];
+      lab(gg,b[0],b[1],anion(baseLab),'nuT');
+      bow(gg,[b[0]-W(baseLab)/2-7,b[1]+(p.uy<0?-6:6)],[p.x+tw()+3,p.y+p.uy*3],p.uy<0?1:-1,9);
+      if(T.exo) bow(gg,[p.x-3,p.y+12],[(cv[0]+end(M,tgt)[0])/2-2,(cv[1]+end(M,tgt)[1])/2+4],-1,12);
+      else bow(gg,hm,ringMid(M,k),p.uy<0?-1:1,12);
+      lgArrow(gg,M,lg); };
+    draw(g,M); await ctx.wait(1500); M.extra=null;
+    tgt.b='d'; tgt.bcls='nu'; lg.b='d'; lg.d=1.25; if(!T.exo) M.dbl=[{k,op:1,dash:true}]; else tgt.b='xd';
+    M.deltas=[{id:'lg',txt:'δ−'}]; M.extra=gg=>drawBase(gg,true); draw(g,M);
+    await ctx.ts(`‡ Transition state: δ− on the base and on ${lg.lab}`,
+      `Transition state: the base is partly bonded to the ${T.exo?'H of the CH3 group':'H that is anti to '+lg.lab+' (on the opposite face of the ring)'}, the C–H and C–${lg.lab} bonds are partly broken, and the C=C is partly formed (all dashed). The base and ${lg.lab} each carry a partial negative charge, delta minus.`);
+    M.deltas=[]; M.extra=null; lg.bop=0; lg.lab+='⁻';
+    const P_=prodElim(id,M.B,'e2',path,{shift:M.cx+R_(M)}), fin=new Map(P_.subs.map(s=>[s.id,s]));
+    const st=new Map(M.subs.map(s=>[s.id,{a:s.a||0,b:s.b}]));
+    await ctx.tween(900,t=>{
+      lg.d=1.25+1.5*t; lg.op=1-t; if(!T.exo){ tgt.op=1-t; M.dbl=[{k,op:1,dash:t<.5}]; }
+      for(const s of M.subs){ const f=fin.get(s.id); if(!f||s===lg) continue; s.a=st.get(s.id).a+((f.a||0)-st.get(s.id).a)*t; if(t>.5) s.b=f.b; if(T.exo&&s===tgt){ s.b=t>.5?'x':'xd'; if(t>.5) s.lab='CH2'; } }
+      draw(g,M); },ctx.ease);
+    Object.assign(M,P_); M.cx=P_.cx; draw(g,M); return M;
+  }
+  /* E1 step 2: a weak base takes the β-H next to the cation */
+  async function e1H(ctx,g,M,id,baseLab,sign){
+    const E=SUB[id].e1, H={id:E.h,v:SUB[id].e2.H.find(h=>h.id===E.h).v,a:0,b:'p',lab:'H',cls:'hT',op:0};
+    if(H.v===1) H.a=-10; else H.a=10;
+    M.subs.push(H);
+    await ctx.tween(400,t=>{ H.op=t; draw(g,M); });
+    const pB=()=>{ const p=labPos(M,H); return [p.x+p.ux*30+24, p.y+p.uy*30]; };
+    M.extra=gg=>{ const p=labPos(M,H), b=pB(), cv=P(M,H.v), hm=[(cv[0]+p.x)/2,(cv[1]+p.y)/2];
+      bow(gg,[b[0]-W(baseLab)/2-2,b[1]+(p.uy<0?-6:6)],[p.x+7,p.y],p.uy<0?1:-1,12); bow(gg,hm,ringMid(M,E.k),p.uy<0?-1:1,12);
+      lab(gg,b[0],b[1],baseLab,'nuT'); };
+    draw(g,M); await ctx.wait(1300);
+    H.b='d'; H.bcls='nu'; M.dbl=[{k:E.k,op:1,dash:true}]; M.dC=0; M.plus.op=0;
+    M.extra=gg=>{ const p=labPos(M,H), b=pB(); el('line',{x1:p.x+7,y1:p.y,x2:b[0]-W(baseLab)/2-3,y2:b[1],class:'bnd nu','stroke-dasharray':'3 3'},gg);
+      lab(gg,b[0],b[1],baseLab,'nuT'); lab(gg,b[0]+W(baseLab)/2+8,b[1]-14,'δ'+sign,'nuT dlt'); };
+    draw(g,M);
+    await ctx.ts(`‡ Transition state 2: δ${sign} on the base, δ+ on C`,
+      'Transition state of step 2: the base is partly bonded to the β-H, the C–H bond is half broken and the ring C=C is half formed (all dashed). The ring carbon still carries a partial positive charge, delta plus.');
+    M.extra=null; M.dC=null;
+    await ctx.tween(800,t=>{ H.op=1-t; M.dbl=[{k:E.k,op:1,dash:t<.5}]; draw(g,M); },ctx.ease);
+    const P_=prodElim(id,M.B,'e1','Z',{shift:M.cx+R_(M)}); Object.assign(M,P_); M.plus=null; draw(g,M); return M;
+  }
+  /* a still picture of the transition state (Olympiad review). kind: SN2 (o.nu), SN1/E1 (slow step), E2 (o.base, o.path) */
+  function tsM(id,B,kind,o){
+    o=o||{}; const S=SUB[id];
+    if(kind==='E2'){ const M=view(id,B,'e2'), T=e2Target(id,o.path||'Z'), lg=sub(M,'lg'), tgt=T.exo?sub(M,T.exo):sub(M,T.h);
+      lg.b='d'; lg.d=1.25; if(T.exo) tgt.b='xd'; else { tgt.b='d'; tgt.bcls='nu'; M.dbl=[{k:T.k,op:1,dash:true}]; }
+      M.subs=M.subs.filter(s=>s.lab!=='H'||s===tgt); M.deltas=[{id:'lg',txt:'δ−'}];
+      const bl=o.base||'B';
+      M.extra=gg=>{ const p=labPos(M,tgt), tw=W(p.t)/2, b=[p.x+tw+p.ux*14+W(bl)/2+16, p.y+p.uy*34];
+        el('line',{x1:p.x+tw+1,y1:p.y+p.uy*4,x2:b[0]-W(bl)/2-3,y2:b[1]-p.uy*3,class:'bnd nu','stroke-dasharray':'3 3'},gg);
+        lab(gg,b[0],b[1],bl,'nuT'); lab(gg,b[0]+W(bl)/2+8,b[1]-14,'δ−','nuT dlt'); M._b=[b[0]+W(bl)/2+16,b[1]]; };
+      return M; }
+    const M=base(id,B), lg=sub(M,'lg');
+    if(kind==='SN2'){ const a0=lg.a||0; lg.a=a0+34; lg.b='d'; lg.d=1.35;
+      M.subs.push({id:'nu',v:0,a:a0-34,b:'d',d:1.35,lab:o.nu||'Nu',cls:'nuT',bcls:'nu'}); M.deltas=[{id:'nu',txt:'δ−'},{id:'lg',txt:'δ−'}]; return M; }
+    const alc=!!S.poor; lg.lab=alc?'OH2':lg.lab; lg.b='d'; lg.d=1.3; M.dC=0; M.deltas=[{id:'lg',txt:alc?'δ+':'δ−'}]; return M;
+  }
+  /* point on the drawing where a ball should land (in drawing coordinates) */
+  function hit(M,id){ const s=sub(M,id); if(!s) { const c=P(M,0); return [c[0]+30,c[1]+40]; } const p=labPos(M,s,16); return [p.x,p.y]; }
+  return {SUB, el, lab, W, draw, extents, card, place, arrow, bow, view, base, prodSN2, prodSN1, prodElim, sn2, leave, attack, proton, e2, e1H, e2Target, hit, tsM, P, labPos, end, sub, has:id=>!!SUB[id]};
+})();
+
 'use strict';
 const SVGNS='http://www.w3.org/2000/svg';
 const MX=610, MY=170, HAND={x:166,y:178};
@@ -526,6 +804,10 @@ const SUBS={
  pent3Br:{name:'3-bromopentane', deg:'2', lg:'Br', Z:{a:['CH2CH3','H'], b:['CH3','H']}},
  neoBr:{name:'1-bromo-2,2-dimethylpropane', deg:'1', lg:'Br', noBeta:true, Z:{a:['H','H'], b:['CH3','CH3'], anti:'CH3'}}
 };
+/* ring substrates (rings_courts.py): names and properties from RING.SUB, drawn by RING */
+for(const id of ['cyBr','cpBr','MecyBr','cisBrMe2','transBrMe2','cyOH']){ const R=RING.SUB[id]; SUBS[id]={name:R.name, plain:R.plain, deg:R.deg, lg:R.lg, poor:R.poor, cistrans:R.cistrans, ring:true, H:!!R.e2.H_}; }
+SUBS.transBrMe2.ringWhy='But look at the CH<sub>3</sub> carbon: its H is on the <b>same</b> face as the Br, not anti, so E2 cannot take it. The only anti H is on the other side of the Br carbon. So the <b>less</b> substituted alkene forms here: the ring geometry beats Zaitsev.';
+SUBS.cisBrMe2.ringWhy='On the ring, E2 needs the H and the Br on opposite faces (anti). Here the H on the CH<sub>3</sub> carbon is anti, so the more substituted alkene can form.';
 /* ---------- BASES (balls) ---------- */
 /* type: sb = strong base, not bulky; bulky = bulky strong base; nwb = strong nucleophile, weak base; weak = neutral */
 const REAG={
@@ -543,6 +825,13 @@ const REAG={
 };
 /* ---------- PRODUCTS: key = substrate|path ---------- */
 const PROD={
+ 'cyBr|Z':{html:'cyclohexene', plain:'cyclohexene', note:'The H that leaves is on a dash and Br is on a wedge: they are <b>anti</b>, on opposite faces of the ring.'},
+ 'cpBr|Z':{html:'cyclopentene', plain:'cyclopentene', note:'The H that leaves is on a dash and Br is on a wedge: they are <b>anti</b>, on opposite faces of the ring.'},
+ 'MecyBr|Z':{html:'1-methylcyclohexene', plain:'1-methylcyclohexene', note:'<b>Zaitsev:</b> the small base takes an H from the ring CH<sub>2</sub>, and the C=C stays inside the ring (three carbon groups on it). Methylenecyclohexane is minor.'},
+ 'MecyBr|H':{html:'methylenecyclohexane', plain:'methylenecyclohexane', note:'<b>Hofmann:</b> the bulky base takes an H from the CH<sub>3</sub> group, which sticks out and is easy to reach. The C=C is <b>outside</b> the ring (exocyclic).'},
+ 'cisBrMe2|Z':{html:'1-methylcyclohexene', plain:'1-methylcyclohexene', note:'In the <b>cis</b> isomer, the H on the CH<sub>3</sub> carbon is on the opposite face from Br (anti), so the Zaitsev alkene forms.'},
+ 'cisBrMe2|H':{html:'3-methylcyclohexene', plain:'3-methylcyclohexene', note:'<b>Hofmann:</b> the bulky base avoids the crowded CH<sub>3</sub> carbon and takes the anti H on the other side. The less substituted alkene is the major product.'},
+ 'transBrMe2|Z':{html:'3-methylcyclohexene', plain:'3-methylcyclohexene', note:'In the <b>trans</b> isomer, the H on the CH<sub>3</sub> carbon is on the same face as Br (not anti), so the Zaitsev alkene cannot form. The only anti H is on the other neighbor.'},
  'tBuBr|Z':{html:'(CH<sub>3</sub>)<sub>2</sub>C=CH<sub>2</sub>, 2-methylpropene', plain:'2-methylpropene', note:'All nine β-H atoms are the same, so only one alkene can form.'},
  'iPrI|Z':{html:'CH<sub>3</sub>CH=CH<sub>2</sub>, propene', plain:'propene', note:'A 2° substrate with a strong base: E2 is the major reaction.'},
  'EtBr|Z':{html:'CH<sub>2</sub>=CH<sub>2</sub>, ethene', plain:'ethene', note:'<i>t</i>-BuO<sup>−</sup> is too big to attack the carbon (S<sub>N</sub>2), so even this 1° substrate does E2.'},
@@ -563,13 +852,13 @@ const PROD={
 /* ---------- POINTS ---------- */
 const ROUNDS=[
  {subs:['tBuBr','neoBr','tBuOH'], balls:['NaOEt','H2O','NaI']},
- {subs:['iPrI','EtBr','sBuOH'], balls:['NaOMe','NaCN','MeOH']},
- {subs:['sBuBr','neoBr','PrBr'], balls:['NaOEt','NaN3','H2O']},
+ {subs:['cisBrMe2','EtBr','sBuOH'], balls:['NaOMe','NaCN','MeOH']},
+ {subs:['cpBr','neoBr','PrBr'], balls:['NaOEt','NaN3','H2O']},
  {subs:['EtBr','tBuOH','neoBr'], balls:['tBuOK','NaOH','EtOHr']},
- {subs:['tamBr','neoBr','sBuOH'], balls:['NaOEt','tBuOK','NaSMe']},
+ {subs:['MecyBr','neoBr','cyOH'], balls:['NaOEt','tBuOK','NaSMe']},
  {subs:['sBuI','BuCl','tBuOH'], balls:['tBuOK','NaCN','H2O']},
  {subs:['dmbBr','PrBr','sBuOH'], balls:['NaOEt','tBuOK','MeOH']},
- {subs:['pent3Br','tamCl','neoBr'], balls:['NaOH','NaI','EtOHr']}
+ {subs:['transBrMe2','sBuOH','neoBr'], balls:['NaOEt','NaI','EtOHr']}
 ];
 const DEG_WORD={'1':'primary (1°)','2':'secondary (2°)','3':'tertiary (3°)'};
 
@@ -587,6 +876,7 @@ function judge(s,r){
   let why=`${r.ion} is a strong${bulky?', bulky':''} base, and ${s.name} is ${DEG_WORD[s.deg]} with a β-H. The base removes the β-H that is <b>anti</b> to ${s.lg}, the C=C forms, and ${s.lg}<sup>−</sup> leaves, all in <b>one step</b>.`;
   if(s.H) why += path==='Z' ? ` A small base gives the <b>more substituted</b> alkene (<b>Zaitsev</b>).` : ` The bulky base takes the H that is easier to reach and gives the <b>less substituted</b> alkene (<b>Hofmann</b>).`;
   else if(bulky&&s.deg==='1') why += ` It is too big to attack the carbon, so E2 wins over S<sub>N</sub>2.`;
+  if(s.ringWhy) why+=' '+s.ringWhy;
   return {k:'ok', why, path};
 }
 
@@ -713,6 +1003,7 @@ let idx=0, misses=0, clean=0, busy=false, results=[], sel=null, tried=new Set();
 const molG=$('molG'), molWrap=$('molWrap'), arrG=$('arrG');
 function subOf(id){ const s=SUBS[id]; return {...s, id, plain:s.plain||s.name}; }
 function describeSub(s,v){
+  if(s.ring) return `${s.plain||s.name}: ${RING.SUB[s.id].desc}. The ring H atoms that are anti to the ${s.lg} (on the opposite face) are drawn on dashes.`;
   v=v||s.Z; const sp=x=>SPOKEN[x]||x;
   return `${s.plain}. Left: the α carbon, with ${s.lg} on a dashed bond pointing up and left, ${sp(v.a[1])} on a wedge, and ${sp(v.a[0])} in the plane. `+
     `Right: the β carbon, with ${v.anti?sp(v.anti)+' on a wedge (no H on this carbon)':'an H on a wedge pointing down and right, anti to the '+s.lg}, ${sp(v.b[1])} on a dashed bond, and ${sp(v.b[0])} in the plane.`;
@@ -743,7 +1034,7 @@ function loadRound(){
     const b=document.createElement('button'); b.type='button'; b.className='subcard'; b.setAttribute('aria-pressed','false');
     b.dataset.id=id; b.setAttribute('aria-label',`Substrate: ${plainText(s.name)}`);
     const svg=document.createElementNS(SVGNS,'svg'); svg.setAttribute('viewBox','-106 -78 208 158'); svg.setAttribute('aria-hidden','true');
-    drawE2(el('g',{},svg),{v:s.Z,lg:s.lg,card:false});
+    if(s.ring) RING.draw(el('g',{},svg),RING.view(id,LB,'e2')); else drawE2(el('g',{},svg),{v:s.Z,lg:s.lg,card:false});
     b.appendChild(svg);
     const cap=document.createElement('span'); cap.className='subname'; cap.innerHTML=`<span class="selmark">✓ </span>${s.name}`; b.appendChild(cap);
     b.addEventListener('click',()=>pickSub(id));
@@ -767,7 +1058,7 @@ function pickSub(id){
   sel=id; const s=subOf(id);
   for(const b of $('subs').querySelectorAll('.subcard')) b.setAttribute('aria-pressed', b.dataset.id===id?'true':'false');
   $('subName').innerHTML=s.name;
-  drawE2(molG,{v:s.Z,lg:s.lg});
+  if(s.ring){ const M=RING.view(id,LB,'e2'); RING.place(M,MX,MY,84,44,320,290); RING.draw(molG,M); } else drawE2(molG,{v:s.Z,lg:s.lg});
   $('courtDesc').textContent='Over the net: '+describeSub(s);
 }
 function lockAll(){ for(const b of document.querySelectorAll('#subs button, #balls button')) b.disabled=true; }
@@ -800,7 +1091,22 @@ async function choose(rid,btn){
   }
 }
 
+/* ring substrates: the base takes the H on the opposite face of the ring (anti), one step */
+async function ringE2(s,r,path){
+  const M=RING.view(s.id,LB,'e2'); RING.place(M,MX,MY,84,44,320,290); RING.draw(molG,M);
+  if(path==='H'){ caption('Bulky base: it goes for the H that is easier to reach'); await Promise.all([wait(1200), say(20)]); }
+  const T=RING.e2Target(s.id,path), p=RING.labPos(M,RING.sub(M,T.exo||T.h),34), hit={x:MX+p.x,y:MY+p.y};
+  await fly(HAND,{x:430,y:-40},hit,900); ballG.setAttribute('opacity',0);
+  caption(T.exo?'The base takes an H from the CH₃ group':`H and ${s.lg} are anti: one on a dash, one on a wedge`);
+  const vo = points<=2 ? say(19) : null;
+  const ctx={tween, ease, wait, ts:async(c,d)=>{ caption(c); $('courtDesc').textContent=d; await Promise.all([wait(1800),vo]); caption('One step: all the bonds change at once'); }};
+  await RING.e2(ctx,molG,M,s.id,path,BASE_AT[r.bt]||'B');
+  setBallLab(r.acid); caption('');
+  pop('Point!',true); cheer();
+  await tween(900,t=>{molWrap.setAttribute('transform',`translate(${MX},${MY+150*t*t})`); molWrap.setAttribute('opacity',t>.8?1-(t-.8)*2.5:1);});
+}
 async function scoreAnim(s,r,path){
+  if(s.ring) return ringE2(s,r,path);
   const v=s[path]||s.Z;
   if(path==='H'){
     caption('Bulky base: it goes for the H on the less crowded carbon');
@@ -857,8 +1163,8 @@ function showResult(s,r,res){
   const p=PROD[s.id+'|'+res.path]||{html:'(product)',plain:'product'};
   const first = results[idx]===true ? ' Clean point!' : '';
   feedback('ok',`<span class="tag">✓ Point!${first}</span> <b>${s.name} + ${r.f}:</b> ${res.why}`);
-  drawE2($('prodG'),{v:s[res.path]||s.Z,t:1,card:false,antiOp:0});
-  $('prodSvgT').textContent=`Product: ${p.plain}, drawn with the C=C double bond in the middle and the same groups in the same places as in the substrate.`;
+  if(s.ring) RING.draw($('prodG'),RING.prodElim(s.id,LB,'e2',res.path)); else drawE2($('prodG'),{v:s[res.path]||s.Z,t:1,card:false,antiOp:0});
+  $('prodSvgT').textContent=s.ring?`Product: ${p.plain}, drawn as a ring with the C=C double bond where the H and ${s.lg} left.`:`Product: ${p.plain}, drawn with the C=C double bond in the middle and the same groups in the same places as in the substrate.`;
   $('prodTxt').innerHTML=`<b>${p.html}</b><br>Also formed: ${r.acidH} and ${s.lg}<sup>−</sup>.`;
   $('prodNote').innerHTML=p.note||'';
   $('nextBtn').textContent = idx===ROUNDS.length-1 ? 'See my score' : 'Next point';

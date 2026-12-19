@@ -991,7 +991,8 @@ const COURTS=[['SN2','S<sub>N</sub>2 Court (basketball)'],['SN1','S<sub>N</sub>1
 function passed(k){ try{ return localStorage.getItem('mechArena.pass.'+k)==='1'; }catch(e){ return false; } }
 function showGate(){
   const all=COURTS.every(([k])=>passed(k));
-  if(all){ $('intro').classList.remove('hidden'); return; }
+  /* study link (12/18, her request): ?study=1 opens the Olympiad directly, no lock screen, for students reviewing after the course */
+  if(all || new URLSearchParams(location.search).has('study')){ $('intro').classList.remove('hidden'); return; }
   const ul=$('lockList'); ul.textContent='';
   for(const [k,t] of COURTS){ const li=document.createElement('li'); li.innerHTML=(passed(k)?'✓ Passed: ':'✗ Not passed yet: ')+`<a href="${MECH[k].court}">${t}</a>`; ul.appendChild(li); }
   /* instructor preview: only with ?teacher=1 in the link, or when the file is opened from the computer */

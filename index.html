@@ -1,59 +1,76 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mechanism Arena: SN2, SN1, E2 and E1 as sports</title>
+<meta name="description" content="Organic chemistry reaction mechanisms played as sports: SN2, SN1, E2, and E1.">
+<link rel="icon" href="https://zhkchem.github.io/favicon.ico" sizes="32x32">
+<link rel="icon" href="https://zhkchem.github.io/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://zhkchem.github.io/style.css">
 <style>
-  :root{--teal:#0f6e6e;--teal-d:#0a4f4f;--teal-l:#e3f1f1;--ink:#1b1b1b;--muted:#4a4a4a;--ok:#1d6b2c}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);background:#f4f7f8;font-size:17px;line-height:1.5}
-  main{max-width:900px;margin:0 auto;padding:16px}
-  h1{color:var(--teal-d);font-size:1.8rem;margin:.2em 0}
-  h2{color:var(--teal-d);font-size:1.25rem;margin:1em 0 .4em}
-  .levels{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-  .lv{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--teal);border-radius:14px;padding:12px 16px}
-  .lv .ic{font-size:2.2rem;line-height:1;flex:0 0 auto}
-  .lv a{font-size:1.15rem;font-weight:700;color:var(--teal-d)}
-  .lv p{margin:.15em 0}
-  .st{font-weight:600}
-  .st.ok{color:var(--ok)}
-  .st.lock{color:var(--muted)}
-  .lv.final{border-width:3px;background:#fffaf0}
-  nav a{color:var(--teal-d);font-weight:600;display:inline-block;padding:4px 0;margin-right:22px}
-  a:focus-visible{outline:3px solid #ffb300;outline-offset:3px}
-  .note{background:var(--teal-l);border-radius:10px;padding:10px 14px}
-  @media (max-width:420px){ main{padding:10px} h1{font-size:1.45rem} .lv{padding:10px} .lv .ic{font-size:1.7rem} }
+ /* Looks and icons come from the main site (style.css, img/icon-*.svg). Only the extras of this page are here. */
+ .st{font-weight:600}.st.ok{color:#1d6b2c}
+ .list .know{margin-top:0}
+ .know dl.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+ @media (max-width:999px),(max-height:599px){.list .know{margin-top:40px}.know dl.four{grid-template-columns:minmax(0,1fr)}}
+ @media (min-width:1000px) and (min-height:600px){
+  .list .know .in{padding-top:8px;padding-bottom:8px}
+  .list .know h2{font-size:20px}
+  .list .know dl{gap:0 28px;margin-top:3px;font-size:13.5px;line-height:1.35}
+  .list .know dd{margin-top:0}
+  .list .games li,.list .games li:nth-child(n){padding-top:clamp(4px,calc(4vh - 22px),22px);padding-bottom:clamp(4px,calc(4vh - 22px),22px)}
+  .list .games img{width:clamp(56px,calc(14vh - 36px),110px);height:clamp(56px,calc(14vh - 36px),110px)}
+ }
 </style>
 </head>
-<body>
-<main>
-  <nav aria-label="Main"><a href="https://zhkchem.github.io/">Home</a><a href="https://zhkchem.github.io/introductory.html">Introductory chemistry</a><a href="https://zhkchem.github.io/organic.html">Organic chemistry</a></nav>
-  <h1>Mechanism Arena</h1>
-  <p>Organic chemistry reaction mechanisms, played as sports. On each court you pick a substrate and a reagent that really
-    react by that court's mechanism, then watch the curved arrows and the product.</p>
-  <h2>The five levels</h2>
-  <ul class="levels">
-    <li class="lv"><span class="ic" aria-hidden="true">🏀</span><div><a href="sn2-basketball.html">Level 1: S<sub>N</sub>2 Court (basketball)</a>
-      <p>One step: a strong nucleophile hits the back of the carbon as the leaving group leaves.</p><p class="st" id="st-SN2"></p></div></li>
-    <li class="lv"><span class="ic" aria-hidden="true">⚽</span><div><a href="sn1-soccer.html">Level 2: S<sub>N</sub>1 Field (soccer)</a>
-      <p>The leaving group leaves first, a carbocation forms, then a weak nucleophile adds.</p><p class="st" id="st-SN1"></p></div></li>
-    <li class="lv"><span class="ic" aria-hidden="true">🏐</span><div><a href="e2-volleyball.html">Level 3: E2 Court (volleyball)</a>
-      <p>One step: a strong base takes a β-H as the C=C forms and the leaving group leaves.</p><p class="st" id="st-E2"></p></div></li>
-    <li class="lv"><span class="ic" aria-hidden="true">⚾</span><div><a href="e1-baseball.html">Level 4: E1 Field (baseball)</a>
-      <p>A carbocation forms first, then a β-H leaves and the C=C forms.</p><p class="st" id="st-E1"></p></div></li>
-    <li class="lv final"><span class="ic" aria-hidden="true">🏅</span><div><a href="olympiad.html">Level 5: The Mechanism Olympiad</a>
-      <p>All four mechanisms in one stadium. You are the referee: call the winning mechanism, the minor path, and the twists. Win a medal.</p>
-      <p class="st" id="st-Olympiad"></p></div></li>
-  </ul>
-  <h2>Good to know</h2>
-  <ul>
-    <li>Pass a court with 6 clean hits out of 8. The Olympiad opens after you pass all four courts.</li>
-    <li>Your progress is saved in this browser on this device. A different browser or device starts fresh.</li>
-    <li>Every page has an announcer's voice with captions on screen. You can turn sound off and turn on Reduce motion at the top of each page.</li>
-    <li>Everything works with a keyboard (Tab, Enter, Space) and with a screen reader.</li>
-  </ul>
+<body class="list">
+<a class="skip" href="#main">Skip to the games</a>
+<header class="top"><div class="in">
+ <a class="brand" href="https://zhkchem.github.io/">ZHK_NSK</a>
+ <nav aria-label="Main"><a href="https://zhkchem.github.io/">Home</a><a href="https://zhkchem.github.io/introductory.html">Introductory chemistry</a><a href="https://zhkchem.github.io/organic.html">Organic chemistry</a></nav>
+</div></header>
+<main class="part in" id="main">
+ <h1>Mechanism Arena</h1>
+ <p>On each court, pick a substrate and a reagent that really react by that mechanism. Then watch the curved arrows and the product.</p>
+ <ul class="games">
+  <li><img src="https://zhkchem.github.io/img/icon-sn2-basketball.svg" width="120" height="120" alt="">
+   <div><h2>S<sub>N</sub>2 Court: basketball</h2>
+    <p>One step: a strong nucleophile hits the back of the carbon as the leaving group leaves.</p>
+    <p class="facts">Level 1. <span class="st" id="st-SN2"></span></p>
+    <p><a class="play" href="sn2-basketball.html">Play the S<sub>N</sub>2 Court</a></p></div></li>
+  <li><img src="https://zhkchem.github.io/img/icon-sn1-soccer.svg" width="120" height="120" alt="">
+   <div><h2>S<sub>N</sub>1 Field: soccer</h2>
+    <p>The leaving group leaves first and a carbocation forms. Then a weak nucleophile adds.</p>
+    <p class="facts">Level 2. <span class="st" id="st-SN1"></span></p>
+    <p><a class="play" href="sn1-soccer.html">Play the S<sub>N</sub>1 Field</a></p></div></li>
+  <li><img src="https://zhkchem.github.io/img/icon-e2-volleyball.svg" width="120" height="120" alt="">
+   <div><h2>E2 Court: volleyball</h2>
+    <p>One step: a strong base takes a β-H as the C=C forms and the leaving group leaves.</p>
+    <p class="facts">Level 3. <span class="st" id="st-E2"></span></p>
+    <p><a class="play" href="e2-volleyball.html">Play the E2 Court</a></p></div></li>
+  <li><img src="https://zhkchem.github.io/img/icon-e1-baseball.svg" width="120" height="120" alt="">
+   <div><h2>E1 Field: baseball</h2>
+    <p>A carbocation forms first. Then a β-H leaves and the C=C forms.</p>
+    <p class="facts">Level 4. <span class="st" id="st-E1"></span></p>
+    <p><a class="play" href="e1-baseball.html">Play the E1 Field</a></p></div></li>
+  <li><img src="https://zhkchem.github.io/img/icon-olympiad.svg" width="120" height="120" alt="">
+   <div><h2>Mechanism Olympiad: all four sports</h2>
+    <p>You are the referee. Call the winning mechanism, the minor path, and the twists. Win a medal.</p>
+    <p class="facts">Level 5. <span class="st" id="st-Olympiad"></span></p>
+    <p><a class="play" href="olympiad.html">Play the Mechanism Olympiad</a></p></div></li>
+ </ul>
 </main>
+<section class="know" aria-labelledby="knowH"><div class="in">
+ <h2 id="knowH">Good to know</h2>
+ <dl class="four">
+  <div><dt>Passing</dt><dd>Make 6 clean hits out of 8 to pass a court. Pass all four to open the Olympiad.</dd></div>
+  <div><dt>Your progress</dt><dd>It is saved in this browser on this device. Another browser or device starts fresh.</dd></div>
+  <div><dt>Sound and motion</dt><dd>Every voice has captions. You can turn off sound and reduce motion at the top of each game.</dd></div>
+  <div><dt>Keyboard</dt><dd>Everything works with Tab, Enter, and Space, and with a screen reader.</dd></div>
+ </dl>
+</div></section>
+<footer><div class="in"><p>Games built by Claude, an AI model from Anthropic. Voices generated with Grok (xAI).</p></div></footer>
 <script>
 (function(){
   const get=k=>{ try{ return localStorage.getItem('mechArena.pass.'+k)==='1'; }catch(e){ return false; } };

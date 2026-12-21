@@ -1033,11 +1033,11 @@ function loadRound(){
   for(const id of shuffle(R.subs)){
     const s=subOf(id);
     const b=document.createElement('button'); b.type='button'; b.className='subcard'; b.setAttribute('aria-pressed','false');
-    b.dataset.id=id; b.setAttribute('aria-label',`Substrate: ${plainText(s.name)}`);
+    b.dataset.id=id;
     const svg=document.createElementNS(SVGNS,'svg'); svg.setAttribute('viewBox','-106 -78 208 158'); svg.setAttribute('aria-hidden','true');
     if(s.ring) RING.draw(el('g',{},svg),RING.view(id,LB,'e2')); else drawE2(el('g',{},svg),{v:s.Z,lg:s.lg,card:false});
     b.appendChild(svg);
-    const cap=document.createElement('span'); cap.className='subname'; cap.innerHTML=`<span class="selmark">✓ </span>${s.name}`; b.appendChild(cap);
+    const cap=document.createElement('span'); cap.className='subname'; cap.innerHTML=`<span class="sr">Substrate: </span><span class="selmark" aria-hidden="true">✓ </span>${s.name}`; b.appendChild(cap);
     b.addEventListener('click',()=>pickSub(id));
     sb.appendChild(b);
   }
@@ -1045,8 +1045,7 @@ function loadRound(){
   for(const id of shuffle(R.balls)){
     const r=REAG[id];
     const btn=document.createElement('button'); btn.className='ball'; btn.type='button'; btn.dataset.id=id;
-    btn.setAttribute('aria-label',`Spike ${r.sp}, ${plainText(r.f)}`);
-    btn.innerHTML=`<span class="orb" aria-hidden="true"><span${plainText(r.f).length>8?' class="xlong"':plainText(r.f).length>6?' class="long"':''}>${r.f}</span></span><span class="lab" aria-hidden="true">${r.sp}</span>`;
+    btn.innerHTML=`<span class="sr">Spike </span><span class="orb"><span${plainText(r.f).length>8?' class="xlong"':plainText(r.f).length>6?' class="long"':''}>${r.f}</span></span><span class="sr">, </span><span class="lab">${r.sp}</span>`;
     btn.addEventListener('click',()=>choose(id,btn));
     box.appendChild(btn);
   }

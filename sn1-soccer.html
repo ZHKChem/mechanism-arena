@@ -110,6 +110,7 @@
   .subcard[aria-pressed="true"]{border:3px solid var(--teal);background:var(--teal-l);box-shadow:0 0 0 3px #ffb300}
   .subcard[disabled]{cursor:not-allowed;opacity:.6}
   .subname{font-size:.9rem;font-weight:600}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .selmark{display:none;color:var(--ok)}
   .subcard[aria-pressed="true"] .selmark{display:inline}
   @media (max-width:560px){ .subs{gap:8px} .subcard{width:calc(50% - 4px);padding:4px 2px 6px} .subcard svg{width:100%;height:auto} }
@@ -960,11 +961,11 @@ function loadRound(){
   for(const id of shuffle(R.subs)){
     const s=subOf(id);
     const b=document.createElement('button'); b.type='button'; b.className='subcard'; b.setAttribute('aria-pressed','false');
-    b.dataset.id=id; b.setAttribute('aria-label',`Substrate: ${plainText(s.name)}`);
+    b.dataset.id=id;
     const svg=document.createElementNS(SVGNS,'svg'); svg.setAttribute('viewBox','-142 -94 226 176'); svg.setAttribute('aria-hidden','true');
     if(s.ring) RING.draw(el('g',{},svg),RING.base(id,L)); else drawMol(el('g',{},svg),{t:0,ligs:s.ligs,lg:s.lg,lgOp:1,card:false});
     b.appendChild(svg);
-    const cap=document.createElement('span'); cap.className='subname'; cap.innerHTML=`<span class="selmark">✓ </span>${s.name}`; b.appendChild(cap);
+    const cap=document.createElement('span'); cap.className='subname'; cap.innerHTML=`<span class="sr">Substrate: </span><span class="selmark" aria-hidden="true">✓ </span>${s.name}`; b.appendChild(cap);
     b.addEventListener('click',()=>pickSub(id));
     sb.appendChild(b);
   }
@@ -972,8 +973,7 @@ function loadRound(){
   for(const id of shuffle(R.balls)){
     const r=REAG[id];
     const btn=document.createElement('button'); btn.className='ball'; btn.type='button'; btn.dataset.id=id;
-    btn.setAttribute('aria-label',`Kick ${r.sp}, ${plainText(r.f)}`);
-    btn.innerHTML=`<span class="orb" aria-hidden="true"><span${plainText(r.f).replace(/ in .*/,"").length>6?' class="long"':''}>${r.f}</span></span><span class="lab" aria-hidden="true">${r.sp}</span>`;
+    btn.innerHTML=`<span class="sr">Kick </span><span class="orb"><span${plainText(r.f).replace(/ in .*/,"").length>6?' class="long"':''}>${r.f}</span></span><span class="sr">, </span><span class="lab">${r.sp}</span>`;
     btn.addEventListener('click',()=>choose(id));
     box.appendChild(btn);
   }

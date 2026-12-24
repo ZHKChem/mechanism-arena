@@ -203,8 +203,6 @@
   .call small{font-weight:500}
   .call .ic{font-size:1.45rem;line-height:1}
   .call:hover:not(:disabled){background:var(--teal-l)}
-  .call[aria-pressed="true"]{background:var(--teal);color:#fff;box-shadow:0 0 0 3px #ffb300}
-  .call[aria-pressed="true"] .optmol .bnd{stroke:#fff} .call[aria-pressed="true"] .optmol polygon{fill:#fff}
   .call:disabled{cursor:default}
   .call.withmol{flex-direction:column}
   .optmol{width:130px;height:auto;display:block}
@@ -291,40 +289,183 @@
     .call.withmol{flex-basis:100%}
     .playbook{font-size:.85rem} .playbook th,.playbook td{padding:4px}
   }
+/* ===== OLYMPIAD DESIGN (12/24/2026): night stadium, dark teal + gold. Loaded last by make_tour.py. Looks only, no wording. ===== */
+  :root{--night:#06262d;--night2:#0b4a50;--gold:#ffc533;--gold-d:#8a5a00;--line:#bcd3d3}
+  html{background:var(--night)}
+  body{background:radial-gradient(900px 420px at 12% -8%,rgba(255,240,190,.20),transparent 70%),radial-gradient(900px 420px at 88% -8%,rgba(255,240,190,.20),transparent 70%),linear-gradient(180deg,var(--night) 0,var(--night2) 100%) fixed;min-height:100vh}
+  .defs{position:absolute;width:0;height:0}
+  .ohead{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin:0 0 6px}
+  .ohead h1{color:#fff;margin:0;letter-spacing:.01em} .ohead .sub{color:#d5e9e9;margin:0}
+  .ohead .topopts{color:#eef7f7;margin:0 0 0 auto} .ohead input{accent-color:var(--gold)}
+  body .backnav a{color:#ffd76a}
+  .stadium{width:100%;min-width:0;height:clamp(120px,22vh,230px);border-radius:16px;margin:0 0 10px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .panel{border:0;border-top:5px solid var(--gold);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:14px 18px;margin:10px 0}
+  .btn{border-radius:12px;box-shadow:0 3px 0 var(--teal-d)} .btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--teal-d)}
+  .btn:disabled{background:#e3e9e9;color:#4a5555;box-shadow:none;cursor:not-allowed}
+  #startBtn,#nextBtn,#callBtn:not(:disabled),#againBtn{background:linear-gradient(#ffd766,#ffbd1f);color:#231800;font-weight:800;box-shadow:0 3px 0 #a87400}
+  #startBtn:hover,#nextBtn:hover,#callBtn:not(:disabled):hover,#againBtn:hover{background:#ffcb45}
+  #startBtn{font-size:1.15rem;padding:.6em 1.8em}
+  #replayBtn,#retryBtn,.btn2{background:#fff;color:var(--teal-d);border:2px solid var(--teal);box-shadow:none}
+  #replayBtn:hover,#retryBtn:hover,.btn2:hover{background:var(--teal-l)}
+
+  /* intro */
+  #intro h2,#end h2,#lock h2{font-size:1.45rem;margin:0 0 .3em}
+  #intro > .rules{list-style:none;padding:0;margin:.7em 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  #intro > .rules li{margin:0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);border-top:5px solid var(--teal);background:#f6fbfb}
+  #intro > .rules li:nth-child(2){border-top-color:#e0a100;background:#fffaeb} #intro > .rules li:nth-child(3){border-top-color:#6a3fa0;background:#f9f5fd}
+  .goal{display:flex;gap:16px;align-items:center} .goal p{margin:.3em 0;flex:1} .goal svg{width:132px;height:auto;flex:none}
+  .playbookBox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+  .locklist{list-style:none;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .locklist li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#f6fbfb;margin:0}
+
+  /* scoreboard bar */
+  #game .scorebar{background:linear-gradient(#143840,#06262d);color:#fff;border-radius:12px;padding:6px 14px;margin:0 0 8px;flex-wrap:wrap}
+  #game .scorebar h2{color:var(--gold);margin:0;font-size:1.25rem;font-weight:800}
+  #game .scorebar h2:focus-visible{outline-offset:1px}
+  #scoreTxt{background:#000;border:1px solid var(--gold);border-radius:8px;padding:2px 12px;color:#9ff0ad;font-weight:800;font-variant-numeric:tabular-nums}
+  .dot{border-color:#8fb9bb;background:#0d3a41;font-weight:800}
+  .dot.clean{background:#1d7a33;border-color:#9ff0ad} .dot.miss{background:#fff;border-color:#ff9d92;color:var(--bad)}
+  .dot.now{box-shadow:0 0 0 3px var(--gold);border-color:#fff}
+  .tagline{color:var(--ink);font-size:.95rem;border-radius:999px;padding:3px 14px;background:#fff1cc;border:1.5px solid #e0a100}
+  .tagline.k-warm{background:var(--teal-l);border-color:var(--teal)} .tagline.k-twist{background:#f1e8fb;border-color:#6a3fa0}
+
+  /* reaction */
+  .rxn{border:1px solid var(--line);background:linear-gradient(#fff,#f3f9f9);box-shadow:inset 0 0 0 3px #fff,0 2px 8px rgba(6,38,45,.12)}
+  .qbox{border-color:#b98500;background:#fffaeb;color:var(--gold-d);font-size:1.6rem} .qbox.done{background:#fff;border:3px solid #e0a100;font-size:1rem;color:var(--ink)}
+  .minfig .qbox{border-color:#66747b;background:#f4f6f7;color:#4a555b} .minfig .qbox.done{background:#fff;border:2px dotted #66747b}
+  .voicecap{border-radius:12px;border-color:#e9cf85}
+  body:not(.rm) .qbox.done svg{animation:popin .35s ease-out}
+  @keyframes popin{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+
+  /* the calls: one tile per sport */
+  .calls.mech{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .call{border:2px solid #7fa9a9;border-radius:14px;box-shadow:0 2px 0 #a9c6c6;position:relative;line-height:1.2}
+  .calls.mech .call{padding:7px 10px;min-height:58px;font-size:1.12rem;border-bottom-width:5px}
+  .calls.mech .call small{display:block;font-size:.82rem;color:var(--muted)}
+  .call[data-id="SN2"]{border-bottom-color:#d9691a} .call[data-id="SN1"]{border-bottom-color:#2f7d32} .call[data-id="E2"]{border-bottom-color:#2458b8} .call[data-id="E1"]{border-bottom-color:#b3261e} .call[data-id="NR"]{border-bottom-color:#5b666b}
+  .call .ic{flex:none;line-height:0} .bi{width:36px;height:36px;display:block}
+  .call:hover:not(:disabled){background:#eef8f8}
+  .call[aria-pressed="true"],.call[aria-pressed="true"]:hover:not(:disabled){background:#fff0c2;color:var(--ink);border-color:#a87400;box-shadow:0 0 0 3px var(--gold)}
+  /* picked, not "right": a neutral gold dot, never a check mark before the call */
+  .call[aria-pressed="true"]::after{content:"";position:absolute;top:-9px;right:-7px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--gold) 0 4px,var(--night) 5px);border:2px solid #fff}
+  .optmol{background:#fff;border-radius:8px}
+
+  /* referee's box */
+  .waitnote{display:flex;align-items:center;gap:14px;border:2px dashed #7fa9a9;background:#f6fbfb;border-radius:14px} .waitnote p{margin:0} .waitnote svg{width:62px;height:auto;flex:none}
+  .gR .feedback{background:#fff;border:2px solid var(--ok);border-left-width:2px;border-radius:14px;padding-top:0;overflow:hidden} .gR .feedback.bad{border-color:var(--bad)}
+  .gR .feedback .verdict{margin:0 -14px 8px;padding:7px 14px;color:#fff;background:var(--ok);font-weight:800} .gR .feedback.bad .verdict{background:var(--bad)}
+  .gR .feedback .verdict:focus-visible{outline-offset:-4px}
+  .gR .parts{padding-left:0}
+  #pbGame details,#pbEnd details{border:1px solid #7fa9a9}
+  .tsfig svg{border:1px solid var(--line);box-shadow:0 2px 8px rgba(6,38,45,.12)}
+
+  /* medals */
+  .endrow{border-radius:14px;padding:14px 20px;background:radial-gradient(420px 220px at 90px 50%,#fff3cf,transparent),#f6fbfb;border:1px solid var(--line)}
+  .endrow p{flex:1 1 260px;font-size:1.2rem} .medal{width:150px}
+  body:not(.rm) .medal{animation:drop .7s cubic-bezier(.3,1.5,.6,1)} @keyframes drop{from{opacity:0;transform:translateY(-50px) rotate(-8deg)}to{opacity:1;transform:none}}
+  .misslist{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))} .misslist li{margin:0;border-width:1px 1px 1px 6px;border-radius:12px;padding:6px 14px}
+  .confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5} .confetti i{position:absolute;top:-20px;width:9px;height:15px;animation:fall 3s linear forwards}
+  @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+  dialog{border-color:var(--gold)} .dlgHead h2{margin:0}
+
+  @media (min-width:1100px){
+    body.fit .ohead h1,body.fit .ohead .sub{margin:0} body.fit .ohead .topopts{margin:0 0 0 auto;font-size:.9rem}
+    body.fit .ohead h1{font-size:1.35rem}
+    body.fit #game .scorebar{margin:0 0 6px} body.fit #game.panel{padding:8px 14px 12px}
+    body.fit .calls.mech{gap:9px;margin:5px 0 8px} body.fit .calls.mech .call{min-height:58px;padding:5px 9px}
+    body.fit .gR .feedback{padding:0 14px 8px}
+    body.fit .gR .feedback .verdict,body.fit .gR .feedback.tight .verdict{margin:0 -14px 6px;padding:5px 14px} body.fit .gR .feedback.tight .verdict{margin:0 -12px 3px;padding:3px 12px}
+    body.fit .gR .feedback.tight{padding:0 12px 5px}
+    body.fit .waitnote{margin:0 0 8px;padding:12px 16px}
+  }
+  @media (min-width:1100px) and (max-height:900px){ body.fit #intro p,body.fit #intro li{line-height:1.38} body.fit #intro > p{margin:.4em 0} body.fit #intro.panel{padding:10px 18px;margin:0} }
+  /* room for the tallest events: a lower stadium while playing, slimmer tiles in short windows */
+  @media (min-width:1100px) and (min-height:901px){ body.fit:has(#game:not(.hidden)) .stadium{height:18vh} }
+  @media (min-width:1100px) and (max-height:720px){
+    body.fit .calls.mech .call{min-height:50px;padding:3px 8px;font-size:1.02rem;border-bottom-width:4px} body.fit .bi{width:32px;height:32px}
+    body.fit #q1 h3,body.fit #q2 h3{margin:4px 0 1px} body.fit .calls.mech{margin:4px 0 5px}
+    body.fit .call.withmol{padding:1px 8px} body.fit .call.withmol .optmol{max-height:78px}
+  }
+  @media (min-width:1100px) and (max-width:1250px){ body.fit .gamegrid{grid-template-columns:minmax(0,1fr) 325px;gap:8px 14px} }
+  @media (max-width:760px){ .calls.mech{grid-template-columns:repeat(2,minmax(0,1fr))} .goal svg{width:96px} .stadium{height:130px} .ohead .topopts{margin-left:0} }
+  @media (max-width:420px){ #game .scorebar{padding:6px 10px} .calls.mech .call{padding:6px 8px} .bi{width:30px;height:30px} .goal{flex-wrap:wrap} .medal{width:120px} }
+  @media (max-width:560px){ .goal{flex-wrap:wrap;gap:4px} .goal p{flex:1 1 100%} .goal svg{width:132px} .ohead .topopts{gap:0 18px} #calls1 .call[data-id="NR"]{grid-column:1/-1} }
+  @media (min-width:1100px) and (max-width:1250px){ #game.called .rx-arrow .line{min-width:70px} #game.called .rx-arrow .cond{font-size:.88rem} }
+  @media (min-width:1100px) and (max-height:656px){ body.fit .call.withmol .optmol{max-height:66px} }
+  @media (prefers-reduced-motion:reduce){ .qbox.done svg,.medal{animation:none !important} .confetti{display:none} }
+  @media (forced-colors:active){ .call[aria-pressed="true"]{outline:4px solid Highlight} }
   .backnav{margin:0 0 6px;font-size:.95rem} .backnav a{color:var(--teal-d);font-weight:600;margin-right:14px}
   html.replay .backnav{display:none}
 </style>
 </head>
 <body class="fit">
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="gOr" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb566"/><stop offset=".6" stop-color="#ee7d22"/><stop offset="1" stop-color="#b9530d"/></radialGradient>
+    <radialGradient id="gWh" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#f1f3f5"/><stop offset="1" stop-color="#b5bec6"/></radialGradient>
+    <linearGradient id="gAu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe89a"/><stop offset=".5" stop-color="#f2c230"/><stop offset="1" stop-color="#c78d06"/></linearGradient>
+    <linearGradient id="gAg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fafcfd"/><stop offset=".5" stop-color="#d0d6db"/><stop offset="1" stop-color="#98a3ab"/></linearGradient>
+    <linearGradient id="gCu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3bf8d"/><stop offset=".5" stop-color="#d9935a"/><stop offset="1" stop-color="#b56c35"/></linearGradient>
+    <clipPath id="cB"><circle cx="16" cy="16" r="14.5"/></clipPath>
+    <clipPath id="cS"><path d="M17 31 q13 -5 26 0 l2 27 h-30z"/></clipPath>
+    <symbol id="ball-SN2" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="url(#gOr)" stroke="#4a2206" stroke-width="1.6"/><path d="M1.5 16h29M16 1.5v29M6 5.5q8 10.5 0 21M26 5.5q-8 10.5 0 21" fill="none" stroke="#4a2206" stroke-width="1.5"/></symbol>
+    <symbol id="ball-SN1" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="url(#gWh)"/><g clip-path="url(#cB)" fill="#20262b"><path d="M16 10.2l5.6 4-2.1 6.6h-7l-2.1-6.6z"/><path d="M11 0h10l-5 4.6zM32 8v11l-4.6-4.4zM0 8v11l4.6-4.4zM21 32l1.6-6 6.4-1.500-1 7.500zM11 32l-1.600-6-6.400-1.500 1 7.500z"/><path d="M16 10.200V4M21.600 14.200l6-1M19.500 20.800l3.400 5.400M12.500 20.800l-3.400 5.400M10.400 14.200l-6-1" stroke="#20262b" stroke-width="1.300"/></g><circle cx="16" cy="16" r="14.500" fill="none" stroke="#20262b" stroke-width="1.600"/></symbol>
+    <symbol id="ball-E2" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.500" fill="url(#gWh)"/><g clip-path="url(#cB)"><path d="M16 16Q9 9 12 0H-1v16q8 5 17 0z" fill="#ffd34d"/><path d="M16 16q9.600 2.500 16 -4v22H20q3 -9 -4 -18z" fill="#4a83e0"/><g fill="none" stroke="#1d3666" stroke-width="1.400"><path d="M16 16Q9 9 12 0M16 16q9.600 2.500 16 -4M16 16q-9 6 -8 16M10.500 13Q3 14 0 10M20 16.500q4 6 2 15M19 3q-1 7 5 12M16 16q-8 3.500 -16 1"/></g></g><circle cx="16" cy="16" r="14.500" fill="none" stroke="#1d3666" stroke-width="1.600"/></symbol>
+    <symbol id="ball-E1" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.500" fill="url(#gWh)" stroke="#4d5358" stroke-width="1.600"/><g fill="none" stroke="#c2261c"><path d="M7 5q8 11 0 22M25 5q-8 11 0 22" stroke-width="1.400"/><path d="M7 5q8 11 0 22M25 5q-8 11 0 22" stroke-width="5" stroke-dasharray="1.200 2.600"/></g></symbol>
+    <symbol id="ball-NR" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.500" fill="#fff" stroke="#b3261e" stroke-width="4"/><path d="M7.500 7.500l17 17" stroke="#b3261e" stroke-width="4"/></symbol>
+    <symbol id="ref" viewBox="0 0 60 96">
+      <path d="M23 56l-2 34M37 56l2 34" stroke="#1d2226" stroke-width="9" stroke-linecap="round"/><path d="M14 92h11M35 92h11" stroke="#5b666b" stroke-width="5" stroke-linecap="round"/>
+      <path d="M43 35L54 12" stroke="#c68b59" stroke-width="6" stroke-linecap="round"/><path d="M17 35L10 51l9 5" stroke="#c68b59" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <g clip-path="url(#cS)"><path d="M12 26h36v34h-36z" fill="#fff"/><path d="M18 26v34M26 26v34M34 26v34M42 26v34" stroke="#1d2226" stroke-width="4"/></g><path d="M17 31 q13 -5 26 0 l2 27 h-30z" fill="none" stroke="#1d2226" stroke-width="1.500"/>
+      <circle cx="30" cy="18" r="9.500" fill="#c68b59"/><path d="M20 16q0 -10 10 -10t10 10z" fill="#1d2226"/><path d="M38 15h8" stroke="#1d2226" stroke-width="3" stroke-linecap="round"/><path d="M33 23.500h5" stroke="#1d2226" stroke-width="1.500"/><circle cx="41" cy="24" r="3" fill="#ffc533" stroke="#8a5a00"/>
+    </symbol>
+    <symbol id="mini" viewBox="0 0 40 52"><path d="M10 0h9l4 20h-9z" fill="#0f6e6e"/><path d="M30 0h-9l-4 20h9z" fill="#a3231b"/></symbol>
+  </defs>
+</svg>
 <main>
   <nav class="backnav" aria-label="Main"><a href="https://zhkchem.github.io/">Home</a> <a href="https://zhkchem.github.io/organic.html">Organic chemistry</a> <a href="index.html">My progress</a></nav>
+  <header class="ohead">
   <h1>Mechanism Arena: The Mechanism Olympiad</h1>
   <p class="sub">Call the play: S<sub>N</sub>2, S<sub>N</sub>1, E2 or E1? Level 5 of 5.</p>
   <div class="opts topopts">
     <label><input type="checkbox" id="optSound" checked> Sound (crowd and announcer’s voice)</label>
     <label><input type="checkbox" id="optMotion"> Reduce motion (skip the animations)</label>
   </div>
+  </header>
 
-  <svg class="stadium" viewBox="0 0 800 150" role="img" aria-labelledby="stadT">
+  <svg class="stadium" viewBox="0 0 1400 150" preserveAspectRatio="xMidYMax slice" role="img" aria-labelledby="stadT">
     <title id="stadT">Olympiad stadium with a full crowd and a scoreboard</title>
-    <rect x="0" y="0" width="800" height="150" fill="#dff0fb"/>
-    <rect x="0" y="0" width="800" height="14" fill="#0f6e6e"/>
-    <rect x="0" y="24" width="800" height="104" fill="#d9dde3"/>
-    <g fill="#bfc6cf"><rect x="0" y="52" width="800" height="4"/><rect x="0" y="86" width="800" height="4"/><rect x="0" y="120" width="800" height="4"/></g>
-    <g id="crowd" aria-hidden="true" opacity=".9"></g>
-    <rect x="0" y="124" width="800" height="26" fill="#4f9d3a"/>
-    <rect x="0" y="124" width="800" height="4" fill="#ffb300"/>
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#051a26"/><stop offset="1" stop-color="#0f5a63"/></linearGradient>
+      <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf" stop-opacity=".5"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/></linearGradient>
+      <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#051a26" stop-opacity=".45"/><stop offset="1" stop-color="#051a26" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect width="1400" height="150" fill="url(#sky)"/>
+    <g fill="#29646c"><rect y="26" width="1400" height="100"/></g>
+    <g fill="#8fb4b8"><rect y="52" width="1400" height="4"/><rect y="86" width="1400" height="4"/><rect y="120" width="1400" height="4"/></g>
+    <g id="crowd" aria-hidden="true"></g>
     <g aria-hidden="true">
-      <rect x="290" y="18" width="220" height="76" rx="8" fill="#1b1b1b" stroke="#ffb300" stroke-width="3"/>
-      <text x="400" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="#ffb300" letter-spacing="3">OLYMPIAD</text>
-      <text id="sbRound" x="400" y="64" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">Event 1 of 16</text>
-      <text id="sbScore" x="400" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#9fe3a8">Right calls: 0</text>
-    </g>
-    <g aria-hidden="true" font-size="26" text-anchor="middle">
-      <text x="60" y="148">🏀</text><text x="160" y="148">⚽</text><text x="640" y="148">🏐</text><text x="740" y="148">⚾</text>
+      <rect y="14" width="1400" height="90" fill="url(#shade)"/>
+      <path d="M0 3 l12 11 l12 -11z" fill="#ffc533"/><path d="M28 3 l12 11 l12 -11z" fill="#e4572e"/><path d="M56 3 l12 11 l12 -11z" fill="#2fa7a0"/><path d="M84 3 l12 11 l12 -11z" fill="#fff"/><path d="M112 3 l12 11 l12 -11z" fill="#6fa8ff"/><path d="M140 3 l12 11 l12 -11z" fill="#ffc533"/><path d="M168 3 l12 11 l12 -11z" fill="#e4572e"/><path d="M196 3 l12 11 l12 -11z" fill="#2fa7a0"/><path d="M224 3 l12 11 l12 -11z" fill="#fff"/><path d="M252 3 l12 11 l12 -11z" fill="#6fa8ff"/><path d="M280 3 l12 11 l12 -11z" fill="#ffc533"/><path d="M308 3 l12 11 l12 -11z" fill="#e4572e"/><path d="M336 3 l12 11 l12 -11z" fill="#2fa7a0"/><path d="M364 3 l12 11 l12 -11z" fill="#fff"/><path d="M392 3 l12 11 l12 -11z" fill="#6fa8ff"/><path d="M420 3 l12 11 l12 -11z" fill="#ffc533"/><path d="M448 3 l12 11 l12 -11z" fill="#e4572e"/><path d="M476 3 l12 11 l12 -11z" fill="#2fa7a0"/><path d="M504 3 l12 11 l12 -11z" fill="#fff"/><path d="M532 3 l12 11 l12 -11z" fill="#6fa8ff"/><path d="M560 3 l12 11 l12 -11z" fill="#ffc533"/><path d="M588 3 l12 11 l12 -11z" fill="#e4572e"/><path d="M616 3 l12 11 l12 -11z" fill="#2fa7a0"/><path d="M644 3 l12 11 l12 -11z" fill="#fff"/><path d="M672 3 l12 11 l12 -11z" fill="#6fa8ff"/><path d="M700 3 l12 11 l12 -11z" fill="#ffc533"/><path d="M728 3 l12 11 l12 -11z" fill="#e4572e"/><path d="M756 3 l12 11 l12 -11z" fill="#2fa7a0"/><path d="M784 3 l12 11 l12 -11z" fill="#fff"/><path d="M812 3 l12 11 l12 -11z" fill="#6fa8ff"/><path d="M840 3 l12 11 l12 -11z" fill="#ffc533"/><path d="M868 3 l12 11 l12 -11z" fill="#e4572e"/><path d="M896 3 l12 11 l12 -11z" fill="#2fa7a0"/><path d="M924 3 l12 11 l12 -11z" fill="#fff"/><path d="M952 3 l12 11 l12 -11z" fill="#6fa8ff"/><path d="M980 3 l12 11 l12 -11z" fill="#ffc533"/><path d="M1008 3 l12 11 l12 -11z" fill="#e4572e"/><path d="M1036 3 l12 11 l12 -11z" fill="#2fa7a0"/><path d="M1064 3 l12 11 l12 -11z" fill="#fff"/><path d="M1092 3 l12 11 l12 -11z" fill="#6fa8ff"/><path d="M1120 3 l12 11 l12 -11z" fill="#ffc533"/><path d="M1148 3 l12 11 l12 -11z" fill="#e4572e"/><path d="M1176 3 l12 11 l12 -11z" fill="#2fa7a0"/><path d="M1204 3 l12 11 l12 -11z" fill="#fff"/><path d="M1232 3 l12 11 l12 -11z" fill="#6fa8ff"/><path d="M1260 3 l12 11 l12 -11z" fill="#ffc533"/><path d="M1288 3 l12 11 l12 -11z" fill="#e4572e"/><path d="M1316 3 l12 11 l12 -11z" fill="#2fa7a0"/><path d="M1344 3 l12 11 l12 -11z" fill="#fff"/><path d="M1372 3 l12 11 l12 -11z" fill="#6fa8ff"/>
+      <path d="M0 3H1400" stroke="#dfeeee" stroke-width="1.500"/>
+      <path d="M280 14L80 150H470z M1120 14L930 150H1320z" fill="url(#beam)"/>
+      <g fill="#10262c"><rect x="240" y="2" width="80" height="17" rx="4"/><rect x="1080" y="2" width="80" height="17" rx="4"/></g>
+      <g fill="#fffbe0"><circle cx="253" cy="10.500" r="5.500"/><circle cx="271" cy="10.500" r="5.500"/><circle cx="289" cy="10.500" r="5.500"/><circle cx="307" cy="10.500" r="5.500"/><circle cx="1093" cy="10.500" r="5.500"/><circle cx="1111" cy="10.500" r="5.500"/><circle cx="1129" cy="10.500" r="5.500"/><circle cx="1147" cy="10.500" r="5.500"/></g>
+      <rect y="122" width="1400" height="28" fill="#3f8f35"/><rect y="122" width="1400" height="10" fill="#b8492f"/><path d="M0 125.500H1400M0 128.700H1400" stroke="#f3d9cf" stroke-width=".8"/><rect y="121" width="1400" height="2.500" fill="#ffc533"/>
+      <g fill="#4ea342"><path d="M100 132h90l-20 18h-90zM280 132h90l-10 18h-90zM460 132h90l-5 18h-90zM850 132h90l15 18h-90zM1030 132h90l20 18h-90zM1210 132h90l25 18h-90z"/></g>
+      <path d="M700 94v10" stroke="#10262c" stroke-width="10"/>
+      <rect x="590" y="16" width="220" height="80" rx="10" fill="#0a0f12" stroke="#ffc533" stroke-width="3.500"/><rect x="596" y="22" width="208" height="68" rx="6" fill="none" stroke="#31474d"/>
+      <text x="701" y="41" text-anchor="middle" font-size="16" font-weight="800" fill="#ffc533" letter-spacing="3">OLYMPIAD</text>
+      <text id="sbRound" x="700" y="63" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">Event 1 of 16</text>
+      <text id="sbScore" x="700" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#9fe3a8">Right calls: 0</text>
+      <g stroke="#7d8c90" stroke-width=".8"><rect x="642" y="132" width="40" height="18" fill="url(#gAg)"/><rect x="722" y="137" width="40" height="13" fill="url(#gCu)"/><rect x="680" y="124" width="44" height="26" fill="url(#gAu)"/></g>
+      <g font-size="13" font-weight="800" text-anchor="middle" fill="#1b1b1b"><text x="661" y="146">2</text><text x="702" y="143">1</text><text x="742" y="148.500" font-size="11">3</text></g>
+      <g fill="url(#gAu)" stroke="#8a5a00" stroke-width="1"><path d="M693 100h18q0 14 -7 15v4h4v5h-12v-5h4v-4q-7 -1 -7 -15z"/><path d="M693 103q-7 0 -4 6 2 3 6 3M711 103q7 0 4 6 -2 3 -6 3" fill="none" stroke="#f2c230" stroke-width="2"/></g>
+      <use href="#ref" x="588" y="92" width="36" height="57.600"/>
+      <g fill="#1f5a1a" opacity=".6"><ellipse cx="470" cy="147" rx="13" ry="2.500"/><ellipse cx="535" cy="147" rx="13" ry="2.500"/><ellipse cx="865" cy="147" rx="13" ry="2.500"/><ellipse cx="930" cy="147" rx="13" ry="2.500"/></g>
+      <use href="#ball-SN2" x="457" y="120" width="27" height="27"/><use href="#ball-SN1" x="522" y="120" width="27" height="27"/><use href="#ball-E2" x="852" y="120" width="27" height="27"/><use href="#ball-E1" x="917" y="120" width="27" height="27"/>
     </g>
   </svg>
-
   <!-- LOCK -->
   <section id="lock" class="panel hidden" aria-labelledby="lockH">
     <h2 id="lockH">The Olympiad is locked</h2>
@@ -347,8 +488,9 @@
       <li><b>Competition events:</b> two mechanisms compete. Call the <b>major</b> path (the winner) and the <b>minor</b> path.</li>
       <li><b>Twist events:</b> call the mechanism, then answer one more question: which product, a carbocation shift, or the stereochemistry.</li>
     </ul>
+    <div class="goal"><svg viewBox="0 0 132 56" aria-hidden="true"><use href="#mini" x="0" y="0" width="40" height="52"/><circle cx="20" cy="36" r="16" fill="url(#gCu)" stroke="#7f4a1d" stroke-width="2"/><circle cx="20" cy="36" r="11" fill="none" stroke="#7f4a1d" stroke-dasharray="2 2"/><use href="#mini" x="46" y="0" width="40" height="52"/><circle cx="66" cy="36" r="16" fill="url(#gAg)" stroke="#65717a" stroke-width="2"/><circle cx="66" cy="36" r="11" fill="none" stroke="#65717a" stroke-dasharray="2 2"/><use href="#mini" x="92" y="0" width="40" height="52"/><circle cx="112" cy="36" r="16" fill="url(#gAu)" stroke="#8a5a00" stroke-width="2"/><circle cx="112" cy="36" r="11" fill="none" stroke="#8a5a00" stroke-dasharray="2 2"/></svg>
     <p>After each call the referee explains what really happens, and you can <b>watch the replay</b> on the matching court.
-      There are 16 events, drawn new every time you play. An event counts only if every part of your call is right. Win a medal with <b>12 or more right calls</b>: bronze for 12 or 13, silver for 14 or 15, gold for all 16.</p>
+      There are 16 events, drawn new every time you play. An event counts only if every part of your call is right. Win a medal with <b>12 or more right calls</b>: bronze for 12 or 13, silver for 14 or 15, gold for all 16.</p></div>
     <div id="pbIntro">
     <details id="playbook" class="playbookBox">
       <summary>Open the Playbook (how to decide)</summary>
@@ -382,10 +524,10 @@
   <section id="game" class="panel hidden" aria-labelledby="roundH">
     <div class="scorebar">
       <h2 id="roundH" tabindex="-1">Event 1 of 16</h2>
+      <span id="tag" class="tagline"></span>
       <div class="dots" id="dots" role="img" aria-label="Event results"></div>
       <span id="scoreTxt">Right calls: 0</span>
     </div>
-    <p><span id="tag" class="tagline"></span></p>
     <div class="gamegrid">
     <div class="gL">
     <div class="rxn">
@@ -400,7 +542,7 @@
     <figure id="tsFig" class="tsfig hidden"><svg id="tsSvg" class="tsmol" role="img" aria-label="Transition state"><g id="tsG"></g></svg><figcaption id="tsCap"></figcaption></figure>
     <div id="q1" role="group" aria-labelledby="q1H">
       <h3 id="q1H">1. Call the play: which mechanism wins?</h3>
-      <div class="calls" id="calls1"></div>
+      <div class="calls mech" id="calls1"></div>
     </div>
     <div id="q2" role="group" aria-labelledby="q2H" class="hidden">
       <h3 id="q2H"></h3>
@@ -409,7 +551,7 @@
     <p id="callRow"><button class="btn" id="callBtn" disabled>Make the call</button> <span id="callHint" class="muted" aria-live="polite"></span></p>
     </div>
     <div class="gR">
-    <p id="waitNote" class="waitnote">The referee’s review appears here after you make the call.</p>
+    <div id="waitNote" class="waitnote"><svg viewBox="0 0 60 96" aria-hidden="true"><use href="#ref"/></svg><p>The referee’s review appears here after you make the call.</p></div>
 
     <div id="review" class="feedback hidden" aria-labelledby="verdictH">
       <h3 id="verdictH" class="verdict" tabindex="-1"></h3>
@@ -427,7 +569,7 @@
   <!-- END -->
   <section id="end" class="panel hidden" aria-labelledby="endH">
     <h2 id="endH" tabindex="-1">Final score</h2>
-    <div class="endrow"><svg id="medal" class="medal hidden" viewBox="0 0 120 150" aria-hidden="true"></svg><p id="endTxt"></p></div>
+    <div class="endrow"><svg id="medal" class="medal hidden" viewBox="0 0 150 184" aria-hidden="true"></svg><p id="endTxt"></p></div>
     <div id="missBox" class="hidden">
       <h3 id="missH">Events to review</h3>
       <ul id="missList" class="misslist"></ul>
@@ -934,11 +1076,11 @@ function drawMol(svg,g,key){
 
 /* ---------- THE PLAYS ---------- */
 const MECH={
-  SN2:{t:'S<sub>N</sub>2', sport:'basketball', ic:'🏀', court:'sn2-basketball.html', where:'the S<sub>N</sub>2 basketball court'},
-  SN1:{t:'S<sub>N</sub>1', sport:'soccer', ic:'⚽', court:'sn1-soccer.html', where:'the S<sub>N</sub>1 soccer field'},
-  E2: {t:'E2', sport:'volleyball', ic:'🏐', court:'e2-volleyball.html', where:'the E2 volleyball court'},
-  E1: {t:'E1', sport:'baseball', ic:'⚾', court:'e1-baseball.html', where:'the E1 baseball field'},
-  NR: {t:'No reaction', sport:'', ic:'🚫'}
+  SN2:{t:'S<sub>N</sub>2', sport:'basketball', ic:'SN2', court:'sn2-basketball.html', where:'the S<sub>N</sub>2 basketball court'},
+  SN1:{t:'S<sub>N</sub>1', sport:'soccer', ic:'SN1', court:'sn1-soccer.html', where:'the S<sub>N</sub>1 soccer field'},
+  E2: {t:'E2', sport:'volleyball', ic:'E2', court:'e2-volleyball.html', where:'the E2 volleyball court'},
+  E1: {t:'E1', sport:'baseball', ic:'E1', court:'e1-baseball.html', where:'the E1 baseball field'},
+  NR: {t:'No reaction', sport:'', ic:'NR'}
 };
 const KIND={warm:'Warm-up: one mechanism wins', comp:'Competition: call the major and the minor path', twist:'Twist: call the mechanism, then one more question'};
 const SUBNAME={cpBr:'bromocyclopentane', cyBr:'bromocyclohexane', MecyBr:'1-bromo-1-methylcyclohexane', MecpBr:'1-bromo-1-methylcyclopentane', MecpCl:'1-chloro-1-methylcyclopentane',
@@ -1232,7 +1374,7 @@ function placePlaybook(slot){ const d=$('playbook'); if(d && $(slot)) $(slot).ap
 function setScore(){ $('scoreTxt').textContent='Right calls: '+score; $('sbScore').textContent='Right calls: '+score; }
 function callBtn(parent,id,html,ic,onPick,mol){
   const b=document.createElement('button'); b.type='button'; b.className='call'+(mol?' withmol':''); b.dataset.id=id; b.setAttribute('aria-pressed','false');
-  if(ic){ const s=document.createElement('span'); s.className='ic'; s.setAttribute('aria-hidden','true'); s.textContent=ic; b.appendChild(s); }
+  if(ic){ const s=document.createElement('span'); s.className='ic'; s.setAttribute('aria-hidden','true'); s.innerHTML=`<svg class="bi"><use href="#ball-${ic}"/></svg>`; b.appendChild(s); }
   if(mol){ const sv=document.createElementNS(SVGNS,'svg'); sv.setAttribute('class','optmol'); sv.setAttribute('aria-hidden','true'); const g=el('g',{},sv); drawMol(sv,g,mol); b.appendChild(sv); }
   const t=document.createElement('span'); t.innerHTML=html; b.appendChild(t);
   b.addEventListener('click',()=>{ for(const x of parent.children) x.setAttribute('aria-pressed', x===b?'true':'false'); onPick(id); });
@@ -1243,6 +1385,7 @@ function ready(){ const R=ROUNDS[idx], need2=R.kind==='comp'||!!R.q2, ok=pick1&&
 function loadRound(){
   const R=ROUNDS[idx]; pick1=pick2=null;
   $('roundH').textContent=`Event ${idx+1} of ${ROUNDS.length}`; $('sbRound').textContent=`Event ${idx+1} of ${ROUNDS.length}`;
+  $('tag').className='tagline k-'+R.kind; $('calls2').classList.toggle('mech',R.kind==='comp');
   $('tag').textContent=(practice?'Practice round. ':'')+KIND[R.kind];
   drawMol($('subSvg'),$('subG'),R.sub); $('subSvgT').textContent=SUBNAME[R.sub]+', '+SUBTXT[R.sub];
   $('subName').textContent=SUBNAME[R.sub].replace(/, with .*/,'');
@@ -1413,7 +1556,7 @@ function finish(){
   $('endTxt').innerHTML=`You made <b>${score} of ${ROUNDS.length}</b> right calls. `+(medal
     ?`<b>${medal} medal!</b> You can call S<sub>N</sub>2, S<sub>N</sub>1, E2 and E1 like a referee.`
     :`You need ${PASS} right calls for a medal. Open the Playbook and try again.`);
-  placePlaybook('pbEnd'); $('playbook').open=false; $('endH').focus(); hush(); if(pass) cheer();
+  placePlaybook('pbEnd'); $('playbook').open=false; $('endH').focus(); hush(); if(pass){ cheer(); confetti(); }
   say(medal==='Gold'?33:medal==='Silver'?34:medal?35:score===PASS-1?36:37);
 }
 const plainMech=id=>MECH[id].t;
@@ -1436,11 +1579,21 @@ function showMissed(){
 }
 function drawMedal(m){
   const s=$('medal'); s.textContent=''; s.classList.toggle('hidden',!m); if(!m) return;
-  const C={Gold:['#f2c230','#a87b00'], Silver:['#d4d8dc','#7d858c'], Bronze:['#d08a4e','#7f4a1d']}[m];
-  el('path',{d:'M38 0 h18 l10 52 h-18z',fill:'#0f6e6e'},s); el('path',{d:'M82 0 h-18 l-10 52 h18z',fill:'#a3231b'},s);
-  el('circle',{cx:60,cy:96,r:44,fill:C[0],stroke:C[1],'stroke-width':5},s);
-  el('circle',{cx:60,cy:96,r:34,fill:'none',stroke:C[1],'stroke-width':2,'stroke-dasharray':'4 4'},s);
-  const t=el('text',{x:60,y:104,'text-anchor':'middle','font-size':22,'font-weight':800,fill:'#1b1b1b'},s); t.textContent=m.toUpperCase();
+  const C={Gold:['url(#gAu)','#8a5a00'], Silver:['url(#gAg)','#65717a'], Bronze:['url(#gCu)','#7f4a1d']}[m];
+  el('path',{d:'M46 0 h24 l14 66 h-24z',fill:'#0f6e6e'},s); el('path',{d:'M104 0 h-24 l-14 66 h24z',fill:'#a3231b'},s);
+  el('path',{d:'M54 0 h5 l14 66 h-5z M96 0 h-5 l-14 66 h5z',fill:'#fff','fill-opacity':.55},s);
+  el('circle',{cx:75,cy:120,r:60,fill:C[0],stroke:C[1],'stroke-width':4},s);
+  el('circle',{cx:75,cy:120,r:52,fill:'none',stroke:C[1],'stroke-width':1.5,'stroke-dasharray':'3 4'},s);
+  for(const x of [-1,1]) for(let i=0;i<6;i++){ const a=(100+i*20)*Math.PI/180, px=75+x*Math.sin(a)*42, py=120-Math.cos(a)*42;   /* laurel under the word */
+    el('ellipse',{cx:px,cy:py,rx:7,ry:3,fill:C[1],transform:`rotate(${x*(100+i*20-60)} ${px} ${py})`},s); }
+  el('path',{d:'M75 80 l5 10.500 11.500 1.400 -8.500 7.900 2.200 11.400 -10.200 -5.600 -10.200 5.600 2.200 -11.400 -8.500 -7.900 11.500 -1.400z',fill:C[1]},s);
+  const t=el('text',{x:75,y:135,'text-anchor':'middle','font-size':22,'font-weight':800,fill:'#1b1b1b'},s); t.textContent=m.toUpperCase();
+}
+function confetti(){
+  if(reduce) return; const d=document.createElement('div'); d.className='confetti'; d.setAttribute('aria-hidden','true');
+  const c=['#ffc533','#e4572e','#2fa7a0','#ffffff','#6fa8ff'];
+  for(let i=0;i<60;i++){ const p=document.createElement('i'); p.style.cssText=`left:${Math.random()*100}%;background:${c[i%5]};animation-delay:${Math.random()*1.2}s`; d.appendChild(p); }
+  document.body.appendChild(d); setTimeout(()=>d.remove(),4500);
 }
 function start(list){ practice=Array.isArray(list); if(practice) ROUNDS.splice(0,ROUNDS.length,...list); else buildGame();
   idx=0; score=0; results=[]; answers=[]; streak=0; setScore(); hush(); $('voiceCap').textContent='';
@@ -1466,8 +1619,9 @@ $('replayBtn').addEventListener('click',()=>openReplay());
 $('replayClose').addEventListener('click',()=>$('replayDlg').close());
 $('replayDlg').addEventListener('close',()=>{ $('replayFrame').src='about:blank'; (replayFrom||$('replayBtn')).focus(); });
 $('optSound').addEventListener('change',()=>{ if(!voiceOn()) hush(); });
-$('optMotion').checked=reduce; $('optMotion').addEventListener('change',e=>{ reduce=e.target.checked; });
-buildCrowd([[52,14,280,26],[52,520,790,26],[86,28,280,26],[86,522,790,26],[120,14,790,26]]);
+const setRm=()=>document.body.classList.toggle('rm',reduce); setRm();
+$('optMotion').checked=reduce; $('optMotion').addEventListener('change',e=>{ reduce=e.target.checked; setRm(); });
+buildCrowd([[52,14,578,28],[52,824,1390,28],[86,28,578,28],[86,824,1390,28],[120,14,584,28],[120,816,1390,28]]);
 showGate();
 /* test hook for local checks */
 window.__T={ROUNDS, POOL, MECH, buildGame, start, get idx(){return idx}, set idx(v){idx=v}, loadRound, get score(){return score}, setReduce(v){reduce=v}};

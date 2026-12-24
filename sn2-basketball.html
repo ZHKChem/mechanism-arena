@@ -955,7 +955,7 @@ function loadRound(){
     btn.addEventListener('click',()=>choose(id,btn));
     box.appendChild(btn);
   }
-  feedback('',`Shot ${idx+1}: solvent is ${R.solvent}. <b>Step 1:</b> choose a substrate. <b>Step 2:</b> choose a ball. Find a pair that gives S<sub>N</sub>2.`);
+  feedback('',`Shot ${idx+1}. ${R.solvent?'Solvent: '+R.solvent+'. ':''}<b>Step 1:</b> choose a substrate. <b>Step 2:</b> choose a ball. Find a pair that gives S<sub>N</sub>2.`);
   $('prodBox').classList.add('hidden');
   renderDots();
 }

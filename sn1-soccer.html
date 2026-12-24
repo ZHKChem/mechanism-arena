@@ -187,17 +187,62 @@
   }
   .backnav{margin:0 0 6px;font-size:.95rem} .backnav a{color:var(--teal-d);font-weight:600;margin-right:14px}
   html.replay .backnav{display:none}
+/* ===== COURT DESIGN (12/24/2026): the Olympiad look (dark teal + gold) for the courts. make_site.py adds it to the pages listed in DESIGNED. Looks only. ===== */
+  :root{--night:#06262d;--night2:#0b4a50;--gold:#ffc533;--line:#bcd3d3}
+  html{background:var(--night)}
+  body{background:radial-gradient(900px 420px at 12% -8%,rgba(255,240,190,.20),transparent 70%),radial-gradient(900px 420px at 88% -8%,rgba(255,240,190,.20),transparent 70%),linear-gradient(180deg,var(--night) 0,var(--night2) 100%) fixed;min-height:100vh}
+  .ohead{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin:0 0 6px} html.replay .ohead{display:none}
+  .ohead h1{color:#fff;margin:0} .ohead .sub{color:#d5e9e9;margin:0} .ohead .topopts{color:#eef7f7;margin:0 0 0 auto} .ohead input{accent-color:var(--gold)}
+  body .backnav a{color:#ffd76a}
+  main > .panel{border:0;border-top:5px solid var(--gold);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:14px 18px;margin:10px 0}
+  .btn{border-radius:12px;font-weight:800;color:#231800;background:linear-gradient(#ffd766,#ffbd1f);box-shadow:0 3px 0 #a87400} .btn:hover{background:#ffcb45} .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a87400}
+  #startBtn{font-size:1.15rem;padding:.6em 1.8em}
+  #intro h2,#end h2{font-size:1.45rem;margin:0 0 .3em}
+  #intro details{border:1px solid var(--line);border-top:5px solid var(--teal);border-radius:12px;background:#f6fbfb;padding:8px 16px}
+  /* scoreboard bar */
+  #game .scorebar{background:linear-gradient(#143840,#06262d);color:#fff;border-radius:12px;padding:6px 14px;margin:0 0 8px}
+  #game .scorebar h2{color:var(--gold);margin:0;font-weight:800} #game .scorebar h2:focus-visible{outline-offset:1px}
+  #scoreTxt{background:#000;border:1px solid var(--gold);border-radius:8px;padding:2px 12px;color:#9ff0ad;font-weight:800}
+  .dot{border-color:#8fb9bb;background:#0d3a41;font-weight:800} .dot.clean{background:#1d7a33;border-color:#9ff0ad} .dot.miss{background:#fff;border-color:#ff9d92} .dot.now{box-shadow:0 0 0 3px var(--gold);border-color:#fff}
+  .target span{background:var(--teal-l);border-radius:999px;padding:2px 14px}
+  .stage svg.court,.stage svg.field{border-radius:14px;box-shadow:0 6px 18px rgba(6,38,45,.35)}
+  /* the caption over the picture: white on the dark stands */
+  #tsCap,#capT{fill:#fff;stroke:#06262d;stroke-width:6px;font-size:17px}
+  #intro details{position:relative} .introart{display:none}
+  @media (min-width:1000px){ .introart{display:block;position:absolute;right:46px;top:50%;transform:translateY(-50%);height:min(82%,210px);width:auto} #intro .rules{max-width:calc(100% - 330px)} }
+  .voicecap{border-radius:12px;border-color:#e9cf85}
+  /* substrate cards: picked = gold with a neutral dot, never a check mark before the shot */
+  .subcard{border:2px solid #7fa9a9;border-radius:14px;box-shadow:0 3px 0 #a9c6c6;position:relative;background:linear-gradient(#fff,#f5fafa)}
+  .subcard:hover:not([disabled]){background:#eef8f8;transform:translateY(-2px)}
+  .subcard[aria-pressed="true"]{border:2px solid #a87400;background:#fff0c2;box-shadow:0 0 0 3px var(--gold)}
+  .subcard[aria-pressed="true"] .selmark{display:none}
+  .subcard[aria-pressed="true"]::after{content:"";position:absolute;top:-9px;right:-7px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--gold) 0 4px,var(--night) 5px);border:2px solid #fff}
+  .orb{box-shadow:0 5px 8px rgba(0,0,0,.28),inset -6px -8px 14px var(--ballsh,rgba(90,35,0,.45))} .orb span{background:rgba(255,255,255,.93);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .ball .lab{color:var(--ink)}
+  .feedback{border:1px solid var(--line);border-radius:12px} .feedback.ok{border:2px solid var(--ok);border-left-width:8px} .feedback.bad{border:2px solid var(--bad);border-left-width:8px}
+  .pick #prodBox{border:2px solid #e0a100;border-radius:14px;background:linear-gradient(#fffaeb,#fff 60px)} .product svg{border:1px solid var(--line)}
+  .stageL details.chk{border-color:#7fa9a9;border-radius:12px}
+  .endrow{display:flex;flex-wrap:wrap;gap:20px;align-items:center;border-radius:14px;padding:14px 20px;margin:0 0 12px;background:radial-gradient(420px 220px at 90px 50%,#fff3cf,transparent),#f6fbfb;border:1px solid var(--line)} .endrow p{flex:1 1 260px;font-size:1.2rem} .cup{width:120px;height:auto}
+  .confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5} .confetti i{position:absolute;top:-20px;width:9px;height:15px;animation:fall 3s linear forwards}
+  @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+  @media (min-width:1100px){ body.fit .ohead h1,body.fit .ohead .sub{margin:0} body.fit .ohead .topopts{margin:0 0 0 auto;font-size:.9rem} body.fit #game .scorebar{margin:0 0 6px;padding:5px 14px} body.fit .target{margin:0 0 5px} body.fit #intro.panel p{margin:.5em 0} }
+  @media (max-width:760px){ .ohead .topopts{margin-left:0;gap:0 18px} main > .panel{padding:12px} }
+  @media (prefers-reduced-motion:reduce){ .confetti{display:none} .subcard:hover{transform:none} }
+  @media (forced-colors:active){ .subcard[aria-pressed="true"]{outline:4px solid Highlight} }
+  :root{--ballsh:rgba(40,60,80,.28)}   /* white balls: cool shade */
 </style>
 </head>
 <body class="fit">
 <main>
   <nav class="backnav" aria-label="Main"><a href="https://zhkchem.github.io/">Home</a> <a href="https://zhkchem.github.io/organic.html">Organic chemistry</a> <a href="index.html">My progress</a></nav>
+  <header class="ohead">
   <h1>Mechanism Arena: S<sub>N</sub>1 Field</h1>
   <p class="sub">Soccer for S<sub>N</sub>1 reactions. Level 2 of 5.</p>
   <div class="opts topopts">
     <label><input type="checkbox" id="optSound" checked> Sound (announcer’s voice)</label>
     <label><input type="checkbox" id="optMotion"> Reduce motion (skip the animations)</label>
   </div>
+  </header>
 
   <!-- INTRO -->
   <section id="intro" class="panel" aria-labelledby="introH">
@@ -210,6 +255,9 @@
     <p>There are 8 shots. A <b>clean goal</b> means a working pair on the first try. Make at least <b>6 clean goals</b> to pass the field.</p>
     <details open>
       <summary>The S<sub>N</sub>1 checklist</summary>
+    <svg class="introart" viewBox="0 0 230 190" aria-hidden="true">
+      <path d="M104 22V120M118 22V120M132 22V120M146 22V120M160 22V120M174 22V120M188 22V120M202 22V120M96 34H216M96 48H216M96 62H216M96 76H216M96 90H216M96 104H216M96 118H216" stroke="#9db6bb" stroke-width="1.500"/><path d="M92 122V18H220V122" fill="none" stroke="#0b4a50" stroke-width="7" stroke-linejoin="round"/><path d="M4 124H226" stroke="#3f9a46" stroke-width="6"/><path d="M14 172Q50 150 98 98" fill="none" stroke="#e0a100" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"/><g transform="translate(128,78) scale(1.900)"><circle r="17" fill="#fff" stroke="#222" stroke-width="1.800"/><path d="M0 -6.500l6.200 4.500-2.400 7.300h-7.600l-2.400 -7.300z" fill="#222"/><path d="M0 -6.500V-13M6.200 -2l6.300 -2.300M3.800 5.300l4 5.600M-3.800 5.300l-4 5.600M-6.200 -2l-6.300 -2.300" stroke="#222" stroke-width="1.500"/><path d="M-5 -16.200L0 -12.500L5 -16.200zM16.500 -4l-4.300 0 1 6 3.500 1zM-16.500 -4l4.300 0 -1 6 -3.500 1zM6 15.900l1.500 -5 5.500 -.5zM-6 15.900l-1.500 -5 -5.500 -.5z" fill="#222"/></g>
+    </svg>
       <ul class="rules">
         <li><b>Stable carbocation:</b> tertiary (3°) is best. A carbon next to a benzene ring (benzylic) also works. Primary (1°) never.</li>
         <li><b>Weak nucleophile</b>, often the solvent itself: H<sub>2</sub>O, CH<sub>3</sub>OH, CH<sub>3</sub>CH<sub>2</sub>OH.</li>
@@ -238,17 +286,20 @@
     <svg id="field" class="field" viewBox="0 0 800 440" role="img" aria-labelledby="fieldTitle fieldDesc">
       <title id="fieldTitle">Soccer field with the substrate in the goal</title>
       <desc id="fieldDesc"></desc>
-      <!-- sky, stands, grass -->
-      <rect x="0" y="0" width="800" height="440" fill="#d8ebf5"/>
-      <rect x="0" y="0" width="800" height="48" fill="#0f6e6e"/>
-      <rect x="0" y="190" width="800" height="110" fill="#8aa3b0"/>
-      <g fill="#6f8a98">
-        <rect x="0" y="210" width="800" height="6"/><rect x="0" y="240" width="800" height="6"/><rect x="0" y="270" width="800" height="6"/>
-      </g>
-      <g id="crowd" aria-hidden="true" opacity=".9"></g>
-      <rect x="0" y="300" width="800" height="140" fill="#3f8f3f"/>
-      <g fill="#4a9e4a"><rect x="0" y="300" width="100" height="140"/><rect x="200" y="300" width="100" height="140"/><rect x="400" y="300" width="100" height="140"/><rect x="600" y="300" width="100" height="140"/></g>
-      <line x1="0" y1="404" x2="800" y2="404" stroke="#fff" stroke-width="3" opacity=".8"/>
+      <!-- night stadium (12/24): sky, floodlights, stands, LED board, striped pitch -->
+      <defs><linearGradient id="aSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07182e" stop-opacity="1"/><stop offset="1" stop-color="#1d5068" stop-opacity="1"/></linearGradient><linearGradient id="aGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a3d" stop-opacity="1"/><stop offset="1" stop-color="#47a94a" stop-opacity="1"/></linearGradient><linearGradient id="aShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#051a26" stop-opacity="0.45"/><stop offset="1" stop-color="#051a26" stop-opacity="0.05"/></linearGradient><linearGradient id="aBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf" stop-opacity="0.4"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0.03"/></linearGradient><radialGradient id="aGlow"><stop offset="0" stop-color="#eef6ff" stop-opacity=".6"/><stop offset="1" stop-color="#eef6ff" stop-opacity="0"/></radialGradient></defs>
+      <rect width="800" height="440" fill="url(#aSky)"/>
+      <rect width="800" height="48" fill="#06262d"/><rect y="46" width="800" height="2.500" fill="#ffc533"/>
+      <g fill="#fff" opacity=".8"><circle cx="28" cy="66" r="1.300"/><circle cx="75" cy="120" r="1.300"/><circle cx="140" cy="74" r="1.300"/><circle cx="205" cy="128" r="1.300"/><circle cx="232" cy="62" r="1.300"/><circle cx="300" cy="104" r="1.300"/><circle cx="338" cy="66" r="1.300"/><circle cx="372" cy="140" r="1.300"/><circle cx="436" cy="64" r="1.300"/><circle cx="20" cy="160" r="1.300"/><circle cx="180" cy="166" r="1.300"/><circle cx="318" cy="166" r="1.300"/></g>
+      <g><path d="M28 192L35 88M52 192L45 88M30 168h20M32 140h16M34 114h12" stroke="#7f9aa8" stroke-width="3" fill="none"/><path d="M258 192L265 88M282 192L275 88M260 168h20M262 140h16M264 114h12" stroke="#7f9aa8" stroke-width="3" fill="none"/><path d="M408 192L415 88M432 192L425 88M410 168h20M412 140h16M414 114h12" stroke="#7f9aa8" stroke-width="3" fill="none"/><rect x="2" y="72" width="76" height="17" rx="4" fill="#10262c"/><circle cx="15" cy="80.5" r="5.500" fill="#fffbe0"/><circle cx="32" cy="80.5" r="5.500" fill="#fffbe0"/><circle cx="49" cy="80.5" r="5.500" fill="#fffbe0"/><circle cx="66" cy="80.5" r="5.500" fill="#fffbe0"/><rect x="232" y="72" width="76" height="17" rx="4" fill="#10262c"/><circle cx="245" cy="80.5" r="5.500" fill="#fffbe0"/><circle cx="262" cy="80.5" r="5.500" fill="#fffbe0"/><circle cx="279" cy="80.5" r="5.500" fill="#fffbe0"/><circle cx="296" cy="80.5" r="5.500" fill="#fffbe0"/><rect x="382" y="72" width="76" height="17" rx="4" fill="#10262c"/><circle cx="395" cy="80.5" r="5.500" fill="#fffbe0"/><circle cx="412" cy="80.5" r="5.500" fill="#fffbe0"/><circle cx="429" cy="80.5" r="5.500" fill="#fffbe0"/><circle cx="446" cy="80.5" r="5.500" fill="#fffbe0"/></g>
+      <path d="M0 196q400 -18 800 0v104H0z" fill="#24505c"/>
+      <g fill="#7fa7ac"><rect y="210" width="800" height="5"/><rect y="240" width="800" height="5"/><rect y="270" width="800" height="5"/></g>
+      <g id="crowd" aria-hidden="true"></g>
+      <g aria-hidden="true"><path d="M0 196q400 -18 800 0v90H0z" fill="url(#aShade)"/><rect y="284" width="800" height="17" fill="#0a0f12"/><rect x="8" y="289" width="34" height="8" rx="2" fill="#ffc533"/><rect x="58" y="289" width="34" height="8" rx="2" fill="#6fa8ff"/><rect x="108" y="289" width="34" height="8" rx="2" fill="#ffffff"/><rect x="158" y="289" width="34" height="8" rx="2" fill="#ffc533"/><rect x="208" y="289" width="34" height="8" rx="2" fill="#6fa8ff"/><rect x="258" y="289" width="34" height="8" rx="2" fill="#ffffff"/><rect x="308" y="289" width="34" height="8" rx="2" fill="#ffc533"/><rect x="358" y="289" width="34" height="8" rx="2" fill="#6fa8ff"/><rect x="408" y="289" width="34" height="8" rx="2" fill="#ffffff"/><rect x="458" y="289" width="34" height="8" rx="2" fill="#ffc533"/><rect x="508" y="289" width="34" height="8" rx="2" fill="#6fa8ff"/><rect x="558" y="289" width="34" height="8" rx="2" fill="#ffffff"/><rect x="608" y="289" width="34" height="8" rx="2" fill="#ffc533"/><rect x="658" y="289" width="34" height="8" rx="2" fill="#6fa8ff"/><rect x="708" y="289" width="34" height="8" rx="2" fill="#ffffff"/><rect x="758" y="289" width="34" height="8" rx="2" fill="#ffc533"/></g>
+      <rect y="300" width="800" height="140" fill="url(#aGrass)"/>
+      <g fill="#fff" opacity=".10"><rect y="300" width="100" height="140"/><rect x="200" y="300" width="100" height="140"/><rect x="400" y="300" width="100" height="140"/><rect x="600" y="300" width="100" height="140"/></g>
+      <g aria-hidden="true"><path d="M40 88L-30 406H190z M270 88L180 406H400z" fill="url(#aBeam)"/><ellipse cx="102" cy="300" rx="110" ry="125" fill="url(#aGlow)"/></g>
+      <path d="M0 404H800M440 404L400 440" stroke="#fff" stroke-width="3" opacity=".9" fill="none"/>
       <!-- goal frame + net (right side) -->
       <g id="goal">
         <rect x="470" y="80" width="320" height="320" fill="#ffffff" opacity=".3"/>
@@ -271,14 +322,14 @@
         <circle cx="56" cy="295" r="5.5" fill="#a66f42"/>
         <!-- standing leg -->
         <path d="M90 344 L88 366" stroke="#a66f42" stroke-width="12" stroke-linecap="round"/>
-        <rect x="81" y="362" width="15" height="32" rx="4" fill="#1849a9"/><rect x="81" y="366" width="15" height="4" fill="#fff"/>
-        <path d="M76 405 v-8 q0 -5 6 -5 h12 q8 0 13 6 q3 3 3 7z" fill="#111"/>
+        <rect x="81" y="362" width="15" height="32" rx="4" fill="#2769d8"/><rect x="81" y="366" width="15" height="4" fill="#fff"/>
+        <path d="M76 405 v-8 q0 -5 6 -5 h12 q8 0 13 6 q3 3 3 7z" fill="#111" stroke="#e8eef2" stroke-width="1"/>
         <path d="M80 406 v3 M88 406 v3 M96 406 v3 M104 406 v3" stroke="#111" stroke-width="2"/>
         <!-- shorts -->
         <path d="M76 318 h48 l5 32 q-13 5 -24 0 l-5 -18 l-5 18 q-12 5 -24 0z" fill="#fff" stroke="#9aa" stroke-width="1.5"/>
-        <path d="M78 322 l-3 26 M122 322 l4 26" stroke="#1849a9" stroke-width="3"/>
+        <path d="M78 322 l-3 26 M122 322 l4 26" stroke="#2769d8" stroke-width="3"/>
         <!-- jersey -->
-        <path d="M78 244 q10 -8 22 -8 q12 0 22 8 l10 14 l-9 7 l-3 -4 l1 61 h-42 l1 -61 l-3 4 l-9 -7z" fill="#1849a9" stroke="#123a7a" stroke-width="2"/>
+        <path d="M78 244 q10 -8 22 -8 q12 0 22 8 l10 14 l-9 7 l-3 -4 l1 61 h-42 l1 -61 l-3 4 l-9 -7z" fill="#2769d8" stroke="#123a7a" stroke-width="2"/>
         <path d="M92 237 l8 9 l8 -9" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/>
         <text x="100" y="290" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">SN1</text>
         <!-- neck + head -->
@@ -296,8 +347,8 @@
         <!-- kicking leg: swings around the hip -->
         <g id="kickLeg" transform="rotate(25 108 334)">
           <path d="M108 340 L108 366" stroke="#c68b59" stroke-width="12" stroke-linecap="round"/>
-          <rect x="101" y="362" width="15" height="32" rx="4" fill="#1849a9"/><rect x="101" y="366" width="15" height="4" fill="#fff"/>
-          <path d="M98 405 v-8 q0 -5 6 -5 h12 q8 0 13 6 q3 3 3 7z" fill="#111"/>
+          <rect x="101" y="362" width="15" height="32" rx="4" fill="#2769d8"/><rect x="101" y="366" width="15" height="4" fill="#fff"/>
+          <path d="M98 405 v-8 q0 -5 6 -5 h12 q8 0 13 6 q3 3 3 7z" fill="#111" stroke="#e8eef2" stroke-width="1"/>
           <path d="M100 330 h16 l2 16 h-20z" fill="#fff"/>
         </g>
       </g>
@@ -339,7 +390,7 @@
   <!-- END -->
   <section id="end" class="panel hidden" aria-labelledby="endH">
     <h2 id="endH" tabindex="-1">Final score</h2>
-    <p id="endTxt"></p>
+    <div class="endrow"><svg id="cup" class="cup hidden" viewBox="0 0 120 130" aria-hidden="true"><defs><linearGradient id="gCup" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe89a"/><stop offset=".5" stop-color="#f2c230"/><stop offset="1" stop-color="#c78d06"/></linearGradient></defs><path d="M30 20q-24 -2 -18 20 5 18 26 20M90 20q24 -2 18 20 -5 18 -26 20" fill="none" stroke="#c78d06" stroke-width="7"/><path d="M28 8h64q0 58 -26 66v18h-12v-18q-26 -8 -26 -66z" fill="url(#gCup)" stroke="#8a5a00" stroke-width="2.500"/><path d="M38 92h44v10h-44z" fill="url(#gCup)" stroke="#8a5a00" stroke-width="2.500"/><path d="M28 102h64v20h-64z" fill="#0b4a50" stroke="#06262d" stroke-width="2.500"/><g transform="translate(60,38)"><circle r="17" fill="#fff" stroke="#222" stroke-width="1.800"/><path d="M0 -6.500l6.200 4.500-2.400 7.300h-7.600l-2.400 -7.300z" fill="#222"/><path d="M0 -6.500V-13M6.200 -2l6.300 -2.300M3.800 5.300l4 5.600M-3.800 5.300l-4 5.600M-6.200 -2l-6.300 -2.300" stroke="#222" stroke-width="1.500"/><path d="M-5 -16.200L0 -12.500L5 -16.200zM16.500 -4l-4.300 0 1 6 3.500 1zM-16.500 -4l4.300 0 -1 6 -3.500 1zM6 15.900l1.500 -5 5.500 -.5zM-6 15.900l-1.500 -5 -5.500 -.5z" fill="#222"/></g></svg><p id="endTxt"></p></div>
     <p><button class="btn" id="againBtn">Play again</button></p>
   </section>
 </main>
@@ -1054,7 +1105,7 @@ async function ringSN1(s,r){
   const M=RING.base(s.id,L); RING.place(M,MX,MY,80,34,345,188); RING.draw(molA,M);
   setPos($('ballL'),FOOT_L.x,FOOT_L.y); $('ballL').setAttribute('opacity',1);
   let n=1; const narrate=goals<=2;
-  const ctx={tween, ease, wait, ts:async(c,d)=>{ const keep=$('cap').textContent; caption(c); $('fieldDesc').textContent=d; await wait(1800); caption(keep); }};
+  const ctx={tween, ease, wait, ts:async(c,d)=>{ const keep=$('cap').textContent; caption(c.replace(/([A-Z])([23])/g,(m,a,b)=>a+(b==='2'?'₂':'₃'))); $('fieldDesc').textContent=d; await wait(1800); caption(keep); }};
   if(s.poor){
     caption(`Step ${n++} (fast): H⁺ adds to the OH`); RING.sub(M,'lg').lab='OH2⁺'; RING.draw(molA,M);
     pop('H⁺ joins the OH',true); await Promise.all([wait(1500), say(13)]);
@@ -1224,9 +1275,15 @@ function finishRound(s,r,res,key){
 }
 
 function next(){ hush(); idx++; if(idx>=ROUNDS.length){ finish(); return; } loadRound(); $('shotH').focus(); say([4,5,6,7]); }
+function confetti(){
+  if(reduce) return; const d=document.createElement('div'); d.className='confetti'; d.setAttribute('aria-hidden','true');
+  const c=['#ffc533','#e4572e','#2fa7a0','#ffffff','#6fa8ff'];
+  for(let i=0;i<60;i++){ const p=document.createElement('i'); p.style.cssText=`left:${Math.random()*100}%;background:${c[i%5]};animation-delay:${Math.random()*1.2}s`; d.appendChild(p); }
+  document.body.appendChild(d); setTimeout(()=>d.remove(),4500);
+}
 function finish(){
   $('game').classList.add('hidden'); $('end').classList.remove('hidden');
-  const pass=clean>=PASS;
+  const pass=clean>=PASS; $('cup').classList.toggle('hidden',!pass); if(pass) confetti();
   if(pass){ try{ localStorage.setItem('mechArena.pass.SN1','1'); }catch(e){} }
   $('endTxt').innerHTML=`You made <b>${clean} of ${ROUNDS.length}</b> clean goals. ` +
     (pass?`<b>You passed the S<sub>N</sub>1 Field!</b> Next: <a href="e2-volleyball.html">the E2 Court</a>.`

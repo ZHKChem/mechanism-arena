@@ -178,17 +178,63 @@
   }
   .backnav{margin:0 0 6px;font-size:.95rem} .backnav a{color:var(--teal-d);font-weight:600;margin-right:14px}
   html.replay .backnav{display:none}
+  .orb::before{width:120%;height:120%;left:-62%;top:34%;border:5px solid #1849a9;transform:none} .orb::after{width:120%;height:120%;left:42%;bottom:34%;border:5px solid #ffb300;transform:none} .ball[disabled] .orb::before,.ball[disabled] .orb::after{border-color:#b9c2c8}
+/* ===== COURT DESIGN (12/24/2026): the Olympiad look (dark teal + gold) for the courts. make_site.py adds it to the pages listed in DESIGNED. Looks only. ===== */
+  :root{--night:#06262d;--night2:#0b4a50;--gold:#ffc533;--line:#bcd3d3}
+  html{background:var(--night)}
+  body{background:radial-gradient(900px 420px at 12% -8%,rgba(255,240,190,.20),transparent 70%),radial-gradient(900px 420px at 88% -8%,rgba(255,240,190,.20),transparent 70%),linear-gradient(180deg,var(--night) 0,var(--night2) 100%) fixed;min-height:100vh}
+  .ohead{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin:0 0 6px} html.replay .ohead{display:none}
+  .ohead h1{color:#fff;margin:0} .ohead .sub{color:#d5e9e9;margin:0} .ohead .topopts{color:#eef7f7;margin:0 0 0 auto} .ohead input{accent-color:var(--gold)}
+  body .backnav a{color:#ffd76a}
+  main > .panel{border:0;border-top:5px solid var(--gold);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:14px 18px;margin:10px 0}
+  .btn{border-radius:12px;font-weight:800;color:#231800;background:linear-gradient(#ffd766,#ffbd1f);box-shadow:0 3px 0 #a87400} .btn:hover{background:#ffcb45} .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a87400}
+  #startBtn{font-size:1.15rem;padding:.6em 1.8em}
+  #intro h2,#end h2{font-size:1.45rem;margin:0 0 .3em}
+  #intro details{border:1px solid var(--line);border-top:5px solid var(--teal);border-radius:12px;background:#f6fbfb;padding:8px 16px}
+  /* scoreboard bar */
+  #game .scorebar{background:linear-gradient(#143840,#06262d);color:#fff;border-radius:12px;padding:6px 14px;margin:0 0 8px}
+  #game .scorebar h2{color:var(--gold);margin:0;font-weight:800} #game .scorebar h2:focus-visible{outline-offset:1px}
+  #scoreTxt{background:#000;border:1px solid var(--gold);border-radius:8px;padding:2px 12px;color:#9ff0ad;font-weight:800}
+  .dot{border-color:#8fb9bb;background:#0d3a41;font-weight:800} .dot.clean{background:#1d7a33;border-color:#9ff0ad} .dot.miss{background:#fff;border-color:#ff9d92} .dot.now{box-shadow:0 0 0 3px var(--gold);border-color:#fff}
+  .target span{background:var(--teal-l);border-radius:999px;padding:2px 14px}
+  .stage svg.court,.stage svg.field{border-radius:14px;box-shadow:0 6px 18px rgba(6,38,45,.35)}
+  /* the caption over the picture: white on the dark stands */
+  #tsCap,#capT{fill:#fff;stroke:#06262d;stroke-width:6px;font-size:17px}
+  #intro details{position:relative} .introart{display:none}
+  @media (min-width:1000px){ .introart{display:block;position:absolute;right:46px;top:50%;transform:translateY(-50%);height:min(82%,210px);width:auto} #intro .rules{max-width:calc(100% - 330px)} }
+  .voicecap{border-radius:12px;border-color:#e9cf85}
+  /* substrate cards: picked = gold with a neutral dot, never a check mark before the shot */
+  .subcard{border:2px solid #7fa9a9;border-radius:14px;box-shadow:0 3px 0 #a9c6c6;position:relative;background:linear-gradient(#fff,#f5fafa)}
+  .subcard:hover:not([disabled]){background:#eef8f8;transform:translateY(-2px)}
+  .subcard[aria-pressed="true"]{border:2px solid #a87400;background:#fff0c2;box-shadow:0 0 0 3px var(--gold)}
+  .subcard[aria-pressed="true"] .selmark{display:none}
+  .subcard[aria-pressed="true"]::after{content:"";position:absolute;top:-9px;right:-7px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--gold) 0 4px,var(--night) 5px);border:2px solid #fff}
+  .orb{box-shadow:0 5px 8px rgba(0,0,0,.28),inset -6px -8px 14px var(--ballsh,rgba(90,35,0,.45))} .orb span{background:rgba(255,255,255,.93);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .ball .lab{color:var(--ink)}
+  .feedback{border:1px solid var(--line);border-radius:12px} .feedback.ok{border:2px solid var(--ok);border-left-width:8px} .feedback.bad{border:2px solid var(--bad);border-left-width:8px}
+  .pick #prodBox{border:2px solid #e0a100;border-radius:14px;background:linear-gradient(#fffaeb,#fff 60px)} .product svg{border:1px solid var(--line)}
+  .stageL details.chk{border-color:#7fa9a9;border-radius:12px}
+  .endrow{display:flex;flex-wrap:wrap;gap:20px;align-items:center;border-radius:14px;padding:14px 20px;margin:0 0 12px;background:radial-gradient(420px 220px at 90px 50%,#fff3cf,transparent),#f6fbfb;border:1px solid var(--line)} .endrow p{flex:1 1 260px;font-size:1.2rem} .cup{width:120px;height:auto}
+  .confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5} .confetti i{position:absolute;top:-20px;width:9px;height:15px;animation:fall 3s linear forwards}
+  @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+  @media (min-width:1100px){ body.fit .ohead h1,body.fit .ohead .sub{margin:0} body.fit .ohead .topopts{margin:0 0 0 auto;font-size:.9rem} body.fit #game .scorebar{margin:0 0 6px;padding:5px 14px} body.fit .target{margin:0 0 5px} body.fit #intro.panel p{margin:.5em 0} }
+  @media (max-width:760px){ .ohead .topopts{margin-left:0;gap:0 18px} main > .panel{padding:12px} }
+  @media (prefers-reduced-motion:reduce){ .confetti{display:none} .subcard:hover{transform:none} }
+  @media (forced-colors:active){ .subcard[aria-pressed="true"]{outline:4px solid Highlight} }
+  :root{--ballsh:rgba(40,60,80,.28)}   /* white balls: cool shade */
 </style>
 </head>
 <body class="fit">
 <main>
   <nav class="backnav" aria-label="Main"><a href="https://zhkchem.github.io/">Home</a> <a href="https://zhkchem.github.io/organic.html">Organic chemistry</a> <a href="index.html">My progress</a></nav>
+  <header class="ohead">
   <h1>Mechanism Arena: E2 Court</h1>
   <p class="sub">Volleyball for E2 reactions. Level 3 of 5.</p>
   <div class="opts topopts">
     <label><input type="checkbox" id="optSound" checked> Sound (crowd and coach’s voice)</label>
     <label><input type="checkbox" id="optMotion"> Reduce motion (skip the animations)</label>
   </div>
+  </header>
 
   <!-- INTRO -->
   <section id="intro" class="panel" aria-labelledby="introH">
@@ -200,6 +246,9 @@
     <p>There are 8 points. A <b>clean point</b> means a working pair on the first try. Make at least <b>6 clean points</b> to pass the court.</p>
     <details open>
       <summary>The E2 checklist</summary>
+    <svg class="introart" viewBox="0 0 230 190" aria-hidden="true">
+      <path d="M100 60V116M112 60V116M124 60V116M136 60V116M148 60V116M160 60V116M172 60V116M184 60V116M196 60V116M208 60V116M92 72H216M92 84H216M92 96H216M92 108H216" stroke="#8a94b8" stroke-width="1.500"/><path d="M92 58H216M92 118H216" stroke="#5b2a86" stroke-width="6"/><path d="M92 50V176M216 50V176" stroke="#55606a" stroke-width="7" stroke-linecap="round"/><path d="M12 150Q30 60 88 34" fill="none" stroke="#e0a100" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"/><g transform="translate(118,38) scale(1.800)"><circle r="17" fill="#fbfbfb" stroke="#34495e" stroke-width="1.800"/><path d="M-15 -8Q0 -2 11 -13M-16 5Q2 9 15 -6M-6 16Q6 4 4 -17" stroke="#1849a9" stroke-width="2.200" fill="none"/><path d="M-9 -14Q-2 -6 -14 9" stroke="#ffb300" stroke-width="2.200" fill="none"/></g>
+    </svg>
       <ul class="rules">
         <li><b>Strong base</b>, with a negative charge: HO<sup>−</sup>, CH<sub>3</sub>O<sup>−</sup>, CH<sub>3</sub>CH<sub>2</sub>O<sup>−</sup>, or the bulky <i>t</i>-BuO<sup>−</sup>. Neutral molecules (H<sub>2</sub>O, alcohols) are too weak.</li>
         <li>A <b>β-H</b>: an H on a carbon next to the carbon that holds the leaving group (the α carbon).</li>
@@ -228,28 +277,26 @@
     <svg id="court" class="court" viewBox="0 0 800 440" role="img" aria-labelledby="courtTitle courtDesc">
       <title id="courtTitle">Volleyball court with the substrate over the net</title>
       <desc id="courtDesc"></desc>
-      <!-- wall + stands -->
-      <rect x="0" y="0" width="800" height="440" fill="#eef0f7"/>
-      <rect x="0" y="0" width="800" height="18" fill="#5b2a86"/>
-      <rect x="0" y="34" width="800" height="166" fill="#dcdcec"/>
-      <g fill="#c2c2d8"><rect x="0" y="86" width="800" height="5"/><rect x="0" y="140" width="800" height="5"/><rect x="0" y="194" width="800" height="6"/></g>
-      <g id="crowd" aria-hidden="true" opacity=".9"></g>
-      <!-- floor -->
-      <rect x="0" y="405" width="800" height="35" fill="#e9a35b"/>
-      <rect x="0" y="405" width="800" height="5" fill="#fff"/>
-      <g stroke="#cf8a45" stroke-width="1.5"><line x1="0" y1="422" x2="800" y2="422"/><line x1="0" y1="433" x2="800" y2="433"/></g>
-      <line x1="250" y1="406" x2="250" y2="440" stroke="#fff" stroke-width="3"/><line x1="550" y1="406" x2="550" y2="440" stroke="#fff" stroke-width="3"/>
+      <!-- night hall (12/24): stands, LED board, violet wall, court floor -->
+      <defs><linearGradient id="aWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57409a" stop-opacity="1"/><stop offset="1" stop-color="#281c52" stop-opacity="1"/></linearGradient><linearGradient id="aFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a85e" stop-opacity="1"/><stop offset="1" stop-color="#cf7a35" stop-opacity="1"/></linearGradient><linearGradient id="aShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0a22" stop-opacity="0.42"/><stop offset="1" stop-color="#0d0a22" stop-opacity="0.06"/></linearGradient><linearGradient id="aBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf" stop-opacity="0.4"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0.03"/></linearGradient><radialGradient id="aGlow"><stop offset="0" stop-color="#eef6ff" stop-opacity=".6"/><stop offset="1" stop-color="#eef6ff" stop-opacity="0"/></radialGradient></defs>
+      <rect width="800" height="440" fill="#120e2b"/>
+      <rect y="26" width="800" height="176" fill="#463a78"/>
+      <g fill="#9a90c4"><rect y="86" width="800" height="5"/><rect y="140" width="800" height="5"/><rect y="194" width="800" height="6"/></g>
+      <g id="crowd" aria-hidden="true"></g>
+      <g aria-hidden="true"><rect y="26" width="800" height="174" fill="url(#aShade)"/><rect y="216" width="800" height="190" fill="url(#aWall)"/>
+        <path d="M100 216v190M200 216v190M300 216v190M400 216v190M500 216v190M600 216v190M700 216v190" stroke="#20163f" stroke-width="2"/>
+        <rect y="200" width="800" height="17" fill="#0a0f12"/><rect x="8" y="205" width="34" height="8" rx="2" fill="#ffc533"/><rect x="58" y="205" width="34" height="8" rx="2" fill="#b58cf0"/><rect x="108" y="205" width="34" height="8" rx="2" fill="#ffffff"/><rect x="158" y="205" width="34" height="8" rx="2" fill="#ffc533"/><rect x="208" y="205" width="34" height="8" rx="2" fill="#b58cf0"/><rect x="258" y="205" width="34" height="8" rx="2" fill="#ffffff"/><rect x="308" y="205" width="34" height="8" rx="2" fill="#ffc533"/><rect x="358" y="205" width="34" height="8" rx="2" fill="#b58cf0"/><rect x="408" y="205" width="34" height="8" rx="2" fill="#ffffff"/><rect x="458" y="205" width="34" height="8" rx="2" fill="#ffc533"/><rect x="508" y="205" width="34" height="8" rx="2" fill="#b58cf0"/><rect x="558" y="205" width="34" height="8" rx="2" fill="#ffffff"/><rect x="608" y="205" width="34" height="8" rx="2" fill="#ffc533"/><rect x="658" y="205" width="34" height="8" rx="2" fill="#b58cf0"/><rect x="708" y="205" width="34" height="8" rx="2" fill="#ffffff"/><rect x="758" y="205" width="34" height="8" rx="2" fill="#ffc533"/>
+        <ellipse cx="114" cy="310" rx="115" ry="130" fill="url(#aGlow)"/><ellipse cx="610" cy="290" rx="150" ry="130" fill="url(#aGlow)"/>
+        <path d="M170 14L30 406H250z M610 14L490 406H760z" fill="url(#aBeam)"/><path d="M0 0 l12.500 13 l12.500 -13z" fill="#ffc533"/><path d="M25 0 l12.500 13 l12.500 -13z" fill="#8a4fc0"/><path d="M50 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M75 0 l12.500 13 l12.500 -13z" fill="#2fa7a0"/><path d="M100 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M125 0 l12.500 13 l12.500 -13z" fill="#ffc533"/><path d="M150 0 l12.500 13 l12.500 -13z" fill="#8a4fc0"/><path d="M175 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M200 0 l12.500 13 l12.500 -13z" fill="#2fa7a0"/><path d="M225 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M250 0 l12.500 13 l12.500 -13z" fill="#ffc533"/><path d="M275 0 l12.500 13 l12.500 -13z" fill="#8a4fc0"/><path d="M300 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M325 0 l12.500 13 l12.500 -13z" fill="#2fa7a0"/><path d="M350 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M375 0 l12.500 13 l12.500 -13z" fill="#ffc533"/><path d="M400 0 l12.500 13 l12.500 -13z" fill="#8a4fc0"/><path d="M425 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M450 0 l12.500 13 l12.500 -13z" fill="#2fa7a0"/><path d="M475 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M500 0 l12.500 13 l12.500 -13z" fill="#ffc533"/><path d="M525 0 l12.500 13 l12.500 -13z" fill="#8a4fc0"/><path d="M550 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M575 0 l12.500 13 l12.500 -13z" fill="#2fa7a0"/><path d="M600 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M625 0 l12.500 13 l12.500 -13z" fill="#ffc533"/><path d="M650 0 l12.500 13 l12.500 -13z" fill="#8a4fc0"/><path d="M675 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M700 0 l12.500 13 l12.500 -13z" fill="#2fa7a0"/><path d="M725 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M750 0 l12.500 13 l12.500 -13z" fill="#ffc533"/><path d="M775 0 l12.500 13 l12.500 -13z" fill="#8a4fc0"/><rect x="132" y="3" width="76" height="17" rx="4" fill="#10262c"/><circle cx="145" cy="11.5" r="5.500" fill="#fffbe0"/><circle cx="162" cy="11.5" r="5.500" fill="#fffbe0"/><circle cx="179" cy="11.5" r="5.500" fill="#fffbe0"/><circle cx="196" cy="11.5" r="5.500" fill="#fffbe0"/><rect x="572" y="3" width="76" height="17" rx="4" fill="#10262c"/><circle cx="585" cy="11.5" r="5.500" fill="#fffbe0"/><circle cx="602" cy="11.5" r="5.500" fill="#fffbe0"/><circle cx="619" cy="11.5" r="5.500" fill="#fffbe0"/><circle cx="636" cy="11.5" r="5.500" fill="#fffbe0"/>
+        <rect y="405" width="800" height="35" fill="url(#aFloor)"/><path d="M0 405H60L36 440H0z M740 405H800V440H764z" fill="#3b2a78"/>
+        <path d="M60 405L36 440M740 405L764 440M250 405L238 440M550 405L562 440" stroke="#fff" stroke-width="3"/><rect y="404" width="800" height="2.500" fill="#fff"/></g>
       <!-- net -->
-      <rect x="397" y="196" width="7" height="212" fill="#55606a"/>
+      <rect x="397" y="196" width="7" height="212" fill="#b9c4cc" stroke="#3c444b"/>
       <rect x="390" y="402" width="21" height="7" rx="2" fill="#3c444b"/>
       <g>
-        <rect x="392" y="208" width="17" height="84" fill="#1b1b1b" opacity=".12"/>
-        <g stroke="#2b2b2b" stroke-width="1" opacity=".75">
-          <path d="M392 216 H409 M392 226 H409 M392 236 H409 M392 246 H409 M392 256 H409 M392 266 H409 M392 276 H409 M392 286 H409"/>
-          <path d="M396 208 V292 M401 208 V292 M406 208 V292"/>
-        </g>
-        <rect x="390" y="203" width="21" height="7" fill="#fff" stroke="#55606a"/>
-        <rect x="390" y="290" width="21" height="4" fill="#fff" stroke="#55606a"/>
+        <rect x="392" y="208" width="17" height="84" fill="#120e2b" opacity=".45"/>
+        <path d="M392 216H409M392 226H409M392 236H409M392 246H409M392 256H409M392 266H409M392 276H409M392 286H409M396 208V292M401 208V292M406 208V292" stroke="#fff" stroke-width="1" opacity=".85"/>
+        <rect x="390" y="203" width="21" height="7" fill="#fff" stroke="#55606a"/><rect x="390" y="290" width="21" height="4" fill="#fff" stroke="#55606a"/>
       </g>
       <!-- player -->
       <g id="player" aria-hidden="true">
@@ -261,17 +308,17 @@
         <circle cx="80" cy="170" r="6.5" fill="#c68b59" stroke="#7a4a2a" stroke-width="1.5"/>
         <path d="M100 344 L96 386" stroke="#e0ac69" stroke-width="13" stroke-linecap="round"/>
         <path d="M124 344 L130 386" stroke="#c68b59" stroke-width="13" stroke-linecap="round"/>
-        <rect x="89" y="352" width="16" height="13" rx="4" fill="#fff" stroke="#5b2a86" stroke-width="1.5"/>
-        <rect x="121" y="352" width="16" height="13" rx="4" fill="#fff" stroke="#5b2a86" stroke-width="1.5"/>
+        <rect x="89" y="352" width="16" height="13" rx="4" fill="#fff" stroke="#8a4fc0" stroke-width="1.5"/>
+        <rect x="121" y="352" width="16" height="13" rx="4" fill="#fff" stroke="#8a4fc0" stroke-width="1.5"/>
         <rect x="88" y="378" width="16" height="12" rx="3" fill="#fff"/><rect x="122" y="378" width="16" height="12" rx="3" fill="#f1f1f1"/>
         <path d="M84 405 v-11 q0 -5 5 -5 h14 q7 0 13 6 q5 4 5 10z" fill="#fafafa" stroke="#222" stroke-width="1.6"/>
-        <path d="M87 399 h30" stroke="#5b2a86" stroke-width="3"/>
+        <path d="M87 399 h30" stroke="#8a4fc0" stroke-width="3"/>
         <path d="M118 405 v-11 q0 -5 5 -5 h14 q7 0 13 6 q5 4 5 10z" fill="#fafafa" stroke="#222" stroke-width="1.6"/>
-        <path d="M121 399 h30" stroke="#5b2a86" stroke-width="3"/>
-        <path d="M86 300 h54 l5 38 q-15 5 -27 0 l-5 -16 l-5 16 q-13 5 -26 0z" fill="#1b1b1b"/>
-        <path d="M90 230 q8 -6 15 -7 q8 10 17 0 q7 1 15 7 l3 22 q-6 5 -6 11 l3 44 h-52 l3 -44 q0 -6 -6 -11z" fill="#5b2a86" stroke="#3d1c5a" stroke-width="2"/>
+        <path d="M121 399 h30" stroke="#8a4fc0" stroke-width="3"/>
+        <path d="M86 300 h54 l5 38 q-15 5 -27 0 l-5 -16 l-5 16 q-13 5 -26 0z" fill="#ffc533" stroke="#7a5200" stroke-width="1.500"/>
+        <path d="M90 230 q8 -6 15 -7 q8 10 17 0 q7 1 15 7 l3 22 q-6 5 -6 11 l3 44 h-52 l3 -44 q0 -6 -6 -11z" fill="#8a4fc0" stroke="#3d1c5a" stroke-width="2"/>
         <path d="M105 223 q8 11 17 0" stroke="#ffb300" stroke-width="3" fill="none"/>
-        <circle cx="95" cy="238" r="9" fill="#5b2a86" stroke="#3d1c5a" stroke-width="1.5"/>
+        <circle cx="95" cy="238" r="9" fill="#8a4fc0" stroke="#3d1c5a" stroke-width="1.5"/>
         <text x="114" y="278" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">E2</text>
         <rect x="106" y="210" width="13" height="14" rx="4" fill="#e0ac69"/>
         <circle cx="112" cy="196" r="21" fill="#e0ac69"/>
@@ -285,7 +332,7 @@
           <path d="M134 238 Q156 224 162 200" stroke="#8a5a32" stroke-width="13" fill="none" stroke-linecap="round"/>
           <path d="M134 238 Q156 224 162 200" stroke="#e0ac69" stroke-width="9.5" fill="none" stroke-linecap="round"/>
           <circle cx="162" cy="197" r="7" fill="#e0ac69" stroke="#8a5a32" stroke-width="1.5"/>
-          <circle cx="133" cy="238" r="9.5" fill="#5b2a86" stroke="#3d1c5a" stroke-width="1.5"/>
+          <circle cx="133" cy="238" r="9.5" fill="#8a4fc0" stroke="#3d1c5a" stroke-width="1.5"/>
         </g>
         </g>
       </g>
@@ -335,7 +382,7 @@
   <!-- END -->
   <section id="end" class="panel hidden" aria-labelledby="endH">
     <h2 id="endH" tabindex="-1">Final score</h2>
-    <p id="endTxt"></p>
+    <div class="endrow"><svg id="cup" class="cup hidden" viewBox="0 0 120 130" aria-hidden="true"><defs><linearGradient id="gCup" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe89a"/><stop offset=".5" stop-color="#f2c230"/><stop offset="1" stop-color="#c78d06"/></linearGradient></defs><path d="M30 20q-24 -2 -18 20 5 18 26 20M90 20q24 -2 18 20 -5 18 -26 20" fill="none" stroke="#c78d06" stroke-width="7"/><path d="M28 8h64q0 58 -26 66v18h-12v-18q-26 -8 -26 -66z" fill="url(#gCup)" stroke="#8a5a00" stroke-width="2.500"/><path d="M38 92h44v10h-44z" fill="url(#gCup)" stroke="#8a5a00" stroke-width="2.500"/><path d="M28 102h64v20h-64z" fill="#0b4a50" stroke="#06262d" stroke-width="2.500"/><g transform="translate(60,38)"><circle r="17" fill="#fbfbfb" stroke="#34495e" stroke-width="1.800"/><path d="M-15 -8Q0 -2 11 -13M-16 5Q2 9 15 -6M-6 16Q6 4 4 -17" stroke="#1849a9" stroke-width="2.200" fill="none"/><path d="M-9 -14Q-2 -6 -14 9" stroke="#ffb300" stroke-width="2.200" fill="none"/></g></svg><p id="endTxt"></p></div>
     <p><button class="btn" id="againBtn">Play again</button></p>
   </section>
 </main>
@@ -1098,7 +1145,7 @@ async function ringE2(s,r,path){
   await fly(HAND,{x:430,y:-40},hit,900); ballG.setAttribute('opacity',0);
   caption(T.exo?'The base takes an H from the CH₃ group':`H and ${s.lg} are anti: one on a dash, one on a wedge`);
   const vo = points<=2 ? say(19) : null;
-  const ctx={tween, ease, wait, ts:async(c,d)=>{ caption(c); $('courtDesc').textContent=d; await Promise.all([wait(1800),vo]); caption('One step: all the bonds change at once'); }};
+  const ctx={tween, ease, wait, ts:async(c,d)=>{ caption(c.replace(/([A-Z])([23])/g,(m,a,b)=>a+(b==='2'?'₂':'₃'))); $('courtDesc').textContent=d; await Promise.all([wait(1800),vo]); caption('One step: all the bonds change at once'); }};
   await RING.e2(ctx,molG,M,s.id,path,BASE_AT[r.bt]||'B');
   setBallLab(r.acid); caption('');
   pop('Point!',true); cheer();
@@ -1172,9 +1219,15 @@ function showResult(s,r,res){
 }
 
 function next(){ hush(); idx++; if(idx>=ROUNDS.length){ finish(); return; } loadRound(); $('shotH').focus(); say([4,5,6,7]); }
+function confetti(){
+  if(reduce) return; const d=document.createElement('div'); d.className='confetti'; d.setAttribute('aria-hidden','true');
+  const c=['#ffc533','#e4572e','#2fa7a0','#ffffff','#6fa8ff'];
+  for(let i=0;i<60;i++){ const p=document.createElement('i'); p.style.cssText=`left:${Math.random()*100}%;background:${c[i%5]};animation-delay:${Math.random()*1.2}s`; d.appendChild(p); }
+  document.body.appendChild(d); setTimeout(()=>d.remove(),4500);
+}
 function finish(){
   $('game').classList.add('hidden'); $('end').classList.remove('hidden');
-  const pass=clean>=PASS;
+  const pass=clean>=PASS; $('cup').classList.toggle('hidden',!pass); if(pass) confetti();
   if(pass){ try{ localStorage.setItem('mechArena.pass.E2','1'); }catch(e){} }
   $('endTxt').innerHTML=`You made <b>${clean} of ${ROUNDS.length}</b> clean points. ` +
     (pass?`<b>You passed the E2 Court!</b> Next: <a href="e1-baseball.html">the E1 Field</a>.`

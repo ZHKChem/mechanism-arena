@@ -177,17 +177,62 @@
   }
   .backnav{margin:0 0 6px;font-size:.95rem} .backnav a{color:var(--teal-d);font-weight:600;margin-right:14px}
   html.replay .backnav{display:none}
+/* ===== COURT DESIGN (12/24/2026): the Olympiad look (dark teal + gold) for the courts. make_site.py adds it to the pages listed in DESIGNED. Looks only. ===== */
+  :root{--night:#06262d;--night2:#0b4a50;--gold:#ffc533;--line:#bcd3d3}
+  html{background:var(--night)}
+  body{background:radial-gradient(900px 420px at 12% -8%,rgba(255,240,190,.20),transparent 70%),radial-gradient(900px 420px at 88% -8%,rgba(255,240,190,.20),transparent 70%),linear-gradient(180deg,var(--night) 0,var(--night2) 100%) fixed;min-height:100vh}
+  .ohead{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin:0 0 6px} html.replay .ohead{display:none}
+  .ohead h1{color:#fff;margin:0} .ohead .sub{color:#d5e9e9;margin:0} .ohead .topopts{color:#eef7f7;margin:0 0 0 auto} .ohead input{accent-color:var(--gold)}
+  body .backnav a{color:#ffd76a}
+  main > .panel{border:0;border-top:5px solid var(--gold);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:14px 18px;margin:10px 0}
+  .btn{border-radius:12px;font-weight:800;color:#231800;background:linear-gradient(#ffd766,#ffbd1f);box-shadow:0 3px 0 #a87400} .btn:hover{background:#ffcb45} .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a87400}
+  #startBtn{font-size:1.15rem;padding:.6em 1.8em}
+  #intro h2,#end h2{font-size:1.45rem;margin:0 0 .3em}
+  #intro details{border:1px solid var(--line);border-top:5px solid var(--teal);border-radius:12px;background:#f6fbfb;padding:8px 16px}
+  /* scoreboard bar */
+  #game .scorebar{background:linear-gradient(#143840,#06262d);color:#fff;border-radius:12px;padding:6px 14px;margin:0 0 8px}
+  #game .scorebar h2{color:var(--gold);margin:0;font-weight:800} #game .scorebar h2:focus-visible{outline-offset:1px}
+  #scoreTxt{background:#000;border:1px solid var(--gold);border-radius:8px;padding:2px 12px;color:#9ff0ad;font-weight:800}
+  .dot{border-color:#8fb9bb;background:#0d3a41;font-weight:800} .dot.clean{background:#1d7a33;border-color:#9ff0ad} .dot.miss{background:#fff;border-color:#ff9d92} .dot.now{box-shadow:0 0 0 3px var(--gold);border-color:#fff}
+  .target span{background:var(--teal-l);border-radius:999px;padding:2px 14px}
+  .stage svg.court,.stage svg.field{border-radius:14px;box-shadow:0 6px 18px rgba(6,38,45,.35)}
+  /* the caption over the picture: white on the dark stands */
+  #tsCap,#capT{fill:#fff;stroke:#06262d;stroke-width:6px;font-size:17px}
+  #intro details{position:relative} .introart{display:none}
+  @media (min-width:1000px){ .introart{display:block;position:absolute;right:46px;top:50%;transform:translateY(-50%);height:min(82%,210px);width:auto} #intro .rules{max-width:calc(100% - 330px)} }
+  .voicecap{border-radius:12px;border-color:#e9cf85}
+  /* substrate cards: picked = gold with a neutral dot, never a check mark before the shot */
+  .subcard{border:2px solid #7fa9a9;border-radius:14px;box-shadow:0 3px 0 #a9c6c6;position:relative;background:linear-gradient(#fff,#f5fafa)}
+  .subcard:hover:not([disabled]){background:#eef8f8;transform:translateY(-2px)}
+  .subcard[aria-pressed="true"]{border:2px solid #a87400;background:#fff0c2;box-shadow:0 0 0 3px var(--gold)}
+  .subcard[aria-pressed="true"] .selmark{display:none}
+  .subcard[aria-pressed="true"]::after{content:"";position:absolute;top:-9px;right:-7px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--gold) 0 4px,var(--night) 5px);border:2px solid #fff}
+  .orb{box-shadow:0 5px 8px rgba(0,0,0,.28),inset -6px -8px 14px var(--ballsh,rgba(90,35,0,.45))} .orb span{background:rgba(255,255,255,.93);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .ball .lab{color:var(--ink)}
+  .feedback{border:1px solid var(--line);border-radius:12px} .feedback.ok{border:2px solid var(--ok);border-left-width:8px} .feedback.bad{border:2px solid var(--bad);border-left-width:8px}
+  .pick #prodBox{border:2px solid #e0a100;border-radius:14px;background:linear-gradient(#fffaeb,#fff 60px)} .product svg{border:1px solid var(--line)}
+  .stageL details.chk{border-color:#7fa9a9;border-radius:12px}
+  .endrow{display:flex;flex-wrap:wrap;gap:20px;align-items:center;border-radius:14px;padding:14px 20px;margin:0 0 12px;background:radial-gradient(420px 220px at 90px 50%,#fff3cf,transparent),#f6fbfb;border:1px solid var(--line)} .endrow p{flex:1 1 260px;font-size:1.2rem} .cup{width:120px;height:auto}
+  .confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5} .confetti i{position:absolute;top:-20px;width:9px;height:15px;animation:fall 3s linear forwards}
+  @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+  @media (min-width:1100px){ body.fit .ohead h1,body.fit .ohead .sub{margin:0} body.fit .ohead .topopts{margin:0 0 0 auto;font-size:.9rem} body.fit #game .scorebar{margin:0 0 6px;padding:5px 14px} body.fit .target{margin:0 0 5px} body.fit #intro.panel p{margin:.5em 0} }
+  @media (max-width:760px){ .ohead .topopts{margin-left:0;gap:0 18px} main > .panel{padding:12px} }
+  @media (prefers-reduced-motion:reduce){ .confetti{display:none} .subcard:hover{transform:none} }
+  @media (forced-colors:active){ .subcard[aria-pressed="true"]{outline:4px solid Highlight} }
+  :root{--ballsh:rgba(40,60,80,.28)}   /* white balls: cool shade */
 </style>
 </head>
 <body class="fit">
 <main>
   <nav class="backnav" aria-label="Main"><a href="https://zhkchem.github.io/">Home</a> <a href="https://zhkchem.github.io/organic.html">Organic chemistry</a> <a href="index.html">My progress</a></nav>
+  <header class="ohead">
   <h1>Mechanism Arena: E1 Field</h1>
   <p class="sub">Baseball for E1 reactions. Level 4 of 5.</p>
   <div class="opts topopts">
     <label><input type="checkbox" id="optSound" checked> Sound (crowd and announcer’s voice)</label>
     <label><input type="checkbox" id="optMotion"> Reduce motion (skip the animations)</label>
   </div>
+  </header>
 
   <!-- INTRO -->
   <section id="intro" class="panel" aria-labelledby="introH">
@@ -201,6 +246,9 @@
     <p>There are 8 at-bats. A <b>clean hit</b> means a working pair on the first try. Make at least <b>6 clean hits</b> to pass the field.</p>
     <details open>
       <summary>The E1 checklist</summary>
+    <svg class="introart" viewBox="0 0 230 190" aria-hidden="true">
+      <path d="M20 176L112 60L204 176z" fill="#cfe8cf"/><path d="M112 176L168 128L112 84L56 128z" fill="#d79a62" stroke="#fff" stroke-width="5"/><g fill="#fff" stroke="#6b7a82" stroke-width="2"><path d="M168 119l9 9-9 9-9-9zM112 75l9 9-9 9-9-9zM56 119l9 9-9 9-9-9z"/><path d="M102 164h20v9l-10 8-10 -8z"/></g><path d="M112 160Q120 90 168 52" fill="none" stroke="#e0a100" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"/><path d="M22 150L84 74q8 -8 14 -2 6 6 -2 14L30 158z" fill="#c98b4a" stroke="#7a4a1d" stroke-width="2.500"/><g transform="translate(190,38) scale(1.700)"><circle r="17" fill="#fdfdfd" stroke="#777" stroke-width="1.800"/><path d="M-10 -13Q-3 0 -10 13M10 -13Q3 0 10 13" stroke="#c0392b" stroke-width="2.200" fill="none" stroke-dasharray="3 2"/></g>
+    </svg>
       <ul class="rules">
         <li>The substrate must make a <b>stable carbocation</b>: tertiary (3°) is best, secondary (2°) is possible, primary (1°) never.</li>
         <li><b>Alkyl halide</b> (Br, I, Cl): use a <b>weak base</b>, such as water or an alcohol, with heat.</li>
@@ -229,22 +277,22 @@
     <svg id="court" class="court" viewBox="0 0 800 440" role="img" aria-labelledby="courtTitle courtDesc">
       <title id="courtTitle">Baseball field with the substrate on the outfield board</title>
       <desc id="courtDesc"></desc>
-      <!-- sky + stands -->
-      <rect x="0" y="0" width="800" height="440" fill="#dff0fb"/>
-      <rect x="0" y="0" width="800" height="18" fill="#a3231b"/>
-      <rect x="0" y="34" width="800" height="166" fill="#d9dde3"/>
-      <g fill="#bfc6cf"><rect x="0" y="86" width="800" height="5"/><rect x="0" y="140" width="800" height="5"/></g>
-      <g id="crowd" aria-hidden="true" opacity=".9"></g>
+      <!-- night ballpark (12/24): stands, outfield wall, mown grass, infield -->
+      <defs><linearGradient id="aGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8138" stop-opacity="1"/><stop offset="1" stop-color="#4fae4a" stop-opacity="1"/></linearGradient><linearGradient id="aClay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9753f" stop-opacity="1"/><stop offset="1" stop-color="#d79a62" stop-opacity="1"/></linearGradient><linearGradient id="aShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#051a26" stop-opacity="0.42"/><stop offset="1" stop-color="#051a26" stop-opacity="0.05"/></linearGradient><linearGradient id="aBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf" stop-opacity="0.4"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0.03"/></linearGradient><radialGradient id="aGlow"><stop offset="0" stop-color="#eef6ff" stop-opacity=".6"/><stop offset="1" stop-color="#eef6ff" stop-opacity="0"/></radialGradient></defs>
+      <rect width="800" height="440" fill="#081a30"/>
+      <rect y="26" width="800" height="176" fill="#3d4f63"/>
+      <g fill="#94a5b5"><rect y="86" width="800" height="5"/><rect y="140" width="800" height="5"/></g>
+      <g id="crowd" aria-hidden="true"></g>
       <!-- outfield wall -->
-      <rect x="0" y="176" width="800" height="26" fill="#1d6b2c"/>
-      <rect x="0" y="176" width="800" height="4" fill="#ffb300"/>
-      <!-- grass + infield -->
-      <rect x="0" y="202" width="800" height="238" fill="#4f9d3a"/>
-      <g fill="#58a843"><rect x="0" y="232" width="800" height="30"/><rect x="0" y="292" width="800" height="30"/><rect x="0" y="352" width="800" height="30"/></g>
-      <path d="M0 440 L0 330 Q250 250 560 400 L600 440z" fill="#c8915a"/>
+      <g aria-hidden="true"><rect y="26" width="800" height="150" fill="url(#aShade)"/><rect y="176" width="800" height="28" fill="#0f4a24"/><rect y="175" width="800" height="4" fill="#ffc533"/>
+        <path d="M100 179v25M200 179v25M300 179v25M400 179v25M500 179v25M600 179v25M700 179v25" stroke="#0a3318" stroke-width="2"/></g>
+      <rect y="202" width="800" height="238" fill="url(#aGrass)"/>
+      <g fill="#fff" opacity=".09"><rect y="232" width="800" height="30"/><rect y="292" width="800" height="30"/><rect y="352" width="800" height="30"/></g>
+      <path d="M0 440 L0 330 Q250 250 560 400 L600 440z" fill="url(#aClay)"/>
       <path d="M150 412 L780 230" stroke="#fff" stroke-width="3"/>
-      <rect x="430" y="330" width="22" height="22" fill="#fff" transform="rotate(45 441 341)"/>
+      <rect x="430" y="330" width="22" height="22" fill="#fff" stroke="#8d9aa3" transform="rotate(45 441 341)"/>
       <path d="M140 402 h24 v6 l-12 8 l-12 -8z" fill="#fff" stroke="#999"/>
+      <g aria-hidden="true"><ellipse cx="112" cy="300" rx="115" ry="130" fill="url(#aGlow)"/><path d="M170 14L30 406H270z M600 14L470 406H760z" fill="url(#aBeam)"/><path d="M0 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M25 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M50 0 l12.500 13 l12.500 -13z" fill="#6fa8ff"/><path d="M75 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M100 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M125 0 l12.500 13 l12.500 -13z" fill="#6fa8ff"/><path d="M150 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M175 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M200 0 l12.500 13 l12.500 -13z" fill="#6fa8ff"/><path d="M225 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M250 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M275 0 l12.500 13 l12.500 -13z" fill="#6fa8ff"/><path d="M300 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M325 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M350 0 l12.500 13 l12.500 -13z" fill="#6fa8ff"/><path d="M375 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M400 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M425 0 l12.500 13 l12.500 -13z" fill="#6fa8ff"/><path d="M450 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M475 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M500 0 l12.500 13 l12.500 -13z" fill="#6fa8ff"/><path d="M525 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M550 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M575 0 l12.500 13 l12.500 -13z" fill="#6fa8ff"/><path d="M600 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M625 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M650 0 l12.500 13 l12.500 -13z" fill="#6fa8ff"/><path d="M675 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M700 0 l12.500 13 l12.500 -13z" fill="#fff"/><path d="M725 0 l12.500 13 l12.500 -13z" fill="#6fa8ff"/><path d="M750 0 l12.500 13 l12.500 -13z" fill="#e4572e"/><path d="M775 0 l12.500 13 l12.500 -13z" fill="#fff"/><rect x="132" y="3" width="76" height="17" rx="4" fill="#10262c"/><circle cx="145" cy="11.5" r="5.500" fill="#fffbe0"/><circle cx="162" cy="11.5" r="5.500" fill="#fffbe0"/><circle cx="179" cy="11.5" r="5.500" fill="#fffbe0"/><circle cx="196" cy="11.5" r="5.500" fill="#fffbe0"/><rect x="562" y="3" width="76" height="17" rx="4" fill="#10262c"/><circle cx="575" cy="11.5" r="5.500" fill="#fffbe0"/><circle cx="592" cy="11.5" r="5.500" fill="#fffbe0"/><circle cx="609" cy="11.5" r="5.500" fill="#fffbe0"/><circle cx="626" cy="11.5" r="5.500" fill="#fffbe0"/></g>
       <!-- batting tee -->
       <rect x="193" y="312" width="6" height="94" fill="#2b2b2b"/>
       <ellipse cx="196" cy="406" rx="22" ry="5" fill="#2b2b2b"/>
@@ -255,13 +303,13 @@
         <g id="pBody">
         <path d="M98 344 L88 388" stroke="#f4f4f4" stroke-width="15" stroke-linecap="round"/>
         <path d="M120 344 L132 388" stroke="#ededed" stroke-width="15" stroke-linecap="round"/>
-        <path d="M86 372 l-1 18 M134 372 l1 18" stroke="#a3231b" stroke-width="8" stroke-linecap="round"/>
+        <path d="M86 372 l-1 18 M134 372 l1 18" stroke="#c9302a" stroke-width="8" stroke-linecap="round"/>
         <path d="M74 405 v-9 q0 -5 5 -5 h14 q7 0 12 5 q4 4 4 9z" fill="#1b1b1b"/>
         <path d="M122 405 v-9 q0 -5 5 -5 h14 q7 0 12 5 q4 4 4 9z" fill="#1b1b1b"/>
         <path d="M86 298 h46 l4 48 q-13 5 -24 0 l-3 -16 l-3 16 q-12 5 -24 0z" fill="#f4f4f4" stroke="#cfcfcf"/>
-        <path d="M90 300 l-4 44 M129 300 l5 44" stroke="#a3231b" stroke-width="2.5"/>
+        <path d="M90 300 l-4 44 M129 300 l5 44" stroke="#c9302a" stroke-width="2.5"/>
         <rect x="86" y="294" width="46" height="7" fill="#1b1b1b"/>
-        <path d="M88 232 q10 -7 21 -7 q11 0 21 7 l3 22 q-4 4 -4 10 l3 34 h-46 l3 -34 q0 -6 -4 -10z" fill="#a3231b" stroke="#7a1a14" stroke-width="2"/>
+        <path d="M88 232 q10 -7 21 -7 q11 0 21 7 l3 22 q-4 4 -4 10 l3 34 h-46 l3 -34 q0 -6 -4 -10z" fill="#c9302a" stroke="#7a1a14" stroke-width="2"/>
         <path d="M109 226 v72" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 6"/>
         <text x="104" y="289" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">E1</text>
         <rect x="103" y="212" width="13" height="14" rx="4" fill="#c68b59"/>
@@ -274,11 +322,11 @@
         <!-- far arm: sleeve, skin, outline -->
         <path d="M95 242 Q99 266 127 266" stroke="#5e3a1f" stroke-width="13" fill="none" stroke-linecap="round"/>
         <path d="M95 242 Q99 266 127 266" stroke="#b07448" stroke-width="9.5" fill="none" stroke-linecap="round"/>
-        <circle cx="95" cy="241" r="9" fill="#a3231b" stroke="#7a1a14" stroke-width="1.5"/>
+        <circle cx="95" cy="241" r="9" fill="#c9302a" stroke="#7a1a14" stroke-width="1.5"/>
         <!-- near arm -->
         <path d="M128 240 Q152 250 137 264" stroke="#5e3a1f" stroke-width="13" fill="none" stroke-linecap="round"/>
         <path d="M128 240 Q152 250 137 264" stroke="#c68b59" stroke-width="9.5" fill="none" stroke-linecap="round"/>
-        <circle cx="128" cy="240" r="9.5" fill="#a3231b" stroke="#7a1a14" stroke-width="1.5"/>
+        <circle cx="128" cy="240" r="9.5" fill="#c9302a" stroke="#7a1a14" stroke-width="1.5"/>
         <g id="bat">
           <path d="M131 266 L128 259 L74 176 Q70 168 77 165 Q84 162 88 170 L136 262z" fill="#c98b4a" stroke="#7a4a1d" stroke-width="1.5"/>
           <path d="M126 258 l8 -4" stroke="#1b1b1b" stroke-width="4"/>
@@ -341,7 +389,7 @@
   <!-- END -->
   <section id="end" class="panel hidden" aria-labelledby="endH">
     <h2 id="endH" tabindex="-1">Final score</h2>
-    <p id="endTxt"></p>
+    <div class="endrow"><svg id="cup" class="cup hidden" viewBox="0 0 120 130" aria-hidden="true"><defs><linearGradient id="gCup" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe89a"/><stop offset=".5" stop-color="#f2c230"/><stop offset="1" stop-color="#c78d06"/></linearGradient></defs><path d="M30 20q-24 -2 -18 20 5 18 26 20M90 20q24 -2 18 20 -5 18 -26 20" fill="none" stroke="#c78d06" stroke-width="7"/><path d="M28 8h64q0 58 -26 66v18h-12v-18q-26 -8 -26 -66z" fill="url(#gCup)" stroke="#8a5a00" stroke-width="2.500"/><path d="M38 92h44v10h-44z" fill="url(#gCup)" stroke="#8a5a00" stroke-width="2.500"/><path d="M28 102h64v20h-64z" fill="#0b4a50" stroke="#06262d" stroke-width="2.500"/><g transform="translate(60,38)"><circle r="17" fill="#fdfdfd" stroke="#777" stroke-width="1.800"/><path d="M-10 -13Q-3 0 -10 13M10 -13Q3 0 10 13" stroke="#c0392b" stroke-width="2.200" fill="none" stroke-dasharray="3 2"/></g></svg><p id="endTxt"></p></div>
     <p><button class="btn" id="againBtn">Play again</button></p>
   </section>
 </main>
@@ -1138,7 +1186,7 @@ async function choose(rid,btn){
 }
 
 /* ring substrates: the same two steps on a ring carbon */
-const ringCtx=()=>({tween, ease, wait, ts:async(c,d)=>{ const keep=$('capT').textContent; caption(c); $('courtDesc').textContent=d; await wait(1800); caption(keep); }});
+const ringCtx=()=>({tween, ease, wait, ts:async(c,d)=>{ const keep=$('capT').textContent; caption(c.replace(/([A-Z])([23])/g,(m,a,b)=>a+(b==='2'?'₂':'₃'))); $('courtDesc').textContent=d; await wait(1800); caption(keep); }});
 const ringDrop=()=>tween(900,t=>{molWrap.setAttribute('transform',`translate(${MX},${MY+160*t*t})`); molWrap.setAttribute('opacity',t>.8?1-(t-.8)*2.5:1);});
 async function ringE1(s,r){
   M=RING.base(s.id,LB); RING.place(M,MX,MY,74,44,310,270); RING.draw(molG,M); const first=hits<=2, ctx=ringCtx();
@@ -1333,9 +1381,15 @@ function showResult(s,r,res){
 }
 
 function next(){ hush(); idx++; if(idx>=ROUNDS.length){ finish(); return; } loadRound(); $('shotH').focus(); say([4,5,6,7]); }
+function confetti(){
+  if(reduce) return; const d=document.createElement('div'); d.className='confetti'; d.setAttribute('aria-hidden','true');
+  const c=['#ffc533','#e4572e','#2fa7a0','#ffffff','#6fa8ff'];
+  for(let i=0;i<60;i++){ const p=document.createElement('i'); p.style.cssText=`left:${Math.random()*100}%;background:${c[i%5]};animation-delay:${Math.random()*1.2}s`; d.appendChild(p); }
+  document.body.appendChild(d); setTimeout(()=>d.remove(),4500);
+}
 function finish(){
   $('game').classList.add('hidden'); $('end').classList.remove('hidden');
-  const pass=clean>=PASS;
+  const pass=clean>=PASS; $('cup').classList.toggle('hidden',!pass); if(pass) confetti();
   if(pass){ try{ localStorage.setItem('mechArena.pass.E1','1'); }catch(e){} }
   $('endTxt').innerHTML=`You made <b>${clean} of ${ROUNDS.length}</b> clean hits. ` +
     (pass?`<b>You passed the E1 Field!</b> Next: <a href="olympiad.html">the Mechanism Olympiad</a>.`

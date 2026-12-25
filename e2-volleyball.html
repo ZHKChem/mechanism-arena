@@ -229,7 +229,7 @@
   <nav class="backnav" aria-label="Main"><a href="https://zhkchem.github.io/">Home</a> <a href="https://zhkchem.github.io/organic.html">Organic chemistry</a> <a href="index.html">My progress</a></nav>
   <header class="ohead">
   <h1>Mechanism Arena: E2 Court</h1>
-  <p class="sub">Volleyball for E2 reactions. Level 3 of 5.</p>
+  <p class="sub">Volleyball for E2 reactions. Level 3.</p>
   <div class="opts topopts">
     <label><input type="checkbox" id="optSound" checked> Sound (crowd and coach’s voice)</label>
     <label><input type="checkbox" id="optMotion"> Reduce motion (skip the animations)</label>
@@ -1205,7 +1205,7 @@ function feedback(cls,html){ const fb=$('fb'); fb.className='feedback'+(cls?' '+
 
 function loadRound(){
   const R=ROUNDS[idx]; misses=0; busy=false; sel=null; tried=new Set();
-  $('shotH').textContent=`Point ${idx+1} of ${ROUNDS.length}`;
+  $('shotH').textContent=`Point ${idx+1}`;
   $('subName').textContent='not chosen yet';
   molWrap.setAttribute('transform',`translate(${MX},${MY})`); molWrap.setAttribute('opacity',1);
   drawE2(molG,{}); arrG.textContent=''; caption('');

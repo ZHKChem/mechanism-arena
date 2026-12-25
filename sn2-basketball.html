@@ -225,7 +225,7 @@
   <nav class="backnav" aria-label="Main"><a href="https://zhkchem.github.io/">Home</a> <a href="https://zhkchem.github.io/organic.html">Organic chemistry</a> <a href="index.html">My progress</a></nav>
   <header class="ohead">
   <h1>Mechanism Arena: SN2 Court</h1>
-  <p class="sub">Basketball for S<sub>N</sub>2 reactions. Level 1 of 5.</p>
+  <p class="sub">Basketball for S<sub>N</sub>2 reactions. Level 1.</p>
   <div class="opts topopts">
     <label><input type="checkbox" id="optSound" checked> Sound (coach’s voice)</label>
     <label><input type="checkbox" id="optMotion"> Reduce motion (skip the animations)</label>
@@ -1134,7 +1134,7 @@ function feedback(cls,html){ const fb=$('fb'); fb.className='feedback'+(cls?' '+
 
 function loadRound(){
   const R=ROUNDS[idx]; misses=0; busy=false; sel=null; tried=new Set();
-  $('shotH').textContent=`Shot ${idx+1} of ${ROUNDS.length}`;
+  $('shotH').textContent=`Shot ${idx+1}`;
   $('subName').textContent='not chosen yet'; $('solvName').textContent=R.solvent;
   molWrap.setAttribute('transform',`translate(${MX},${MY})`); molWrap.setAttribute('opacity',1);
   drawMol(molG,{});

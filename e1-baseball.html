@@ -227,7 +227,7 @@
   <nav class="backnav" aria-label="Main"><a href="https://zhkchem.github.io/">Home</a> <a href="https://zhkchem.github.io/organic.html">Organic chemistry</a> <a href="index.html">My progress</a></nav>
   <header class="ohead">
   <h1>Mechanism Arena: E1 Field</h1>
-  <p class="sub">Baseball for E1 reactions. Level 4 of 5.</p>
+  <p class="sub">Baseball for E1 reactions. Level 4.</p>
   <div class="opts topopts">
     <label><input type="checkbox" id="optSound" checked> Sound (crowd and announcer’s voice)</label>
     <label><input type="checkbox" id="optMotion"> Reduce motion (skip the animations)</label>
@@ -1240,7 +1240,7 @@ function feedback(cls,html){ const fb=$('fb'); fb.className='feedback'+(cls?' '+
 
 function loadRound(){
   const R=ROUNDS[idx]; misses=0; busy=false; sel=null; tried=new Set(); M=null;
-  $('shotH').textContent=`At-bat ${idx+1} of ${ROUNDS.length}`;
+  $('shotH').textContent=`At-bat ${idx+1}`;
   $('subName').textContent='not chosen yet';
   molWrap.setAttribute('transform',`translate(${MX},${MY})`); molWrap.setAttribute('opacity',1);
   drawM(molG,{}); arrG.textContent=''; caption('');
